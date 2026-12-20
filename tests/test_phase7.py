@@ -154,6 +154,20 @@ def test_cat_out_sign_all_four_copies_identical(built_en_rom):
             assert new[base + rel : base + rel + size] == c0, f"cat sign copy {base:06X}+{rel:04X} differs"
 
 
+def test_match_hud_digits_preserved(built_en_rom):
+    """0FC000 HUD labels & digits ($0A3..$0A8 clouds/frame, $1C0..$1C4 ITEM X, $1D0..$1D9 small count 0-9, $1E0..$1E9/$1F0..$1F9 score 0-9) must stay untouched."""
+    orig, new, _n, _writes = built_en_rom
+    for lo, hi, label in (
+        (0x0A3, 0x0A9, "HUD cloud/frame art"),
+        (0x1C0, 0x1C5, "HUD ITEM X label"),
+        (0x1D0, 0x1DA, "small HUD digits"),
+        (0x1E0, 0x1EA, "large HUD digits top"),
+        (0x1F0, 0x1FA, "large HUD digits bottom"),
+    ):
+        a, b = 0xFC000 + lo * 16, 0xFC000 + hi * 16
+        assert new[a:b] == orig[a:b], f"0FC000 {label} (${lo:03X}..${hi - 1:03X}) were overwritten"
+
+
 def test_rom_only_gfx_matches_ppu_dump_redraws():
     if not ROM.exists():
         pytest.skip("no ROM dump")

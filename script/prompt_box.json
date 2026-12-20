@@ -86,7 +86,7 @@
     "00:9B0F[2]"
    ],
    "jp": "そこはよべないヨ",
-   "en": "Can't call\\nthere!",
+   "en": "You can't\\ncall any\\ncat here!",
    "notes": "Invalid mark space prompt",
    "cols": 14,
    "rows": 4,
@@ -199,7 +199,7 @@
     "00:9B0F[6]"
    ],
    "jp": "ひかってる\\nネコにバトル",
-   "en": "Battle a\\nglowing\\ncat!",
+   "en": "Battle\\na glowing\\ncat now!",
    "notes": "Choose glowing cat to battle",
    "cols": 14,
    "rows": 4,
@@ -222,7 +222,7 @@
     "00:9B0F[7]"
    ],
    "jp": "そこはできないヨ",
-   "en": "You can't\\ndo that\\nthere!",
+   "en": "Can't do\\nit there!",
    "notes": "Invalid action target",
    "cols": 14,
    "rows": 4,

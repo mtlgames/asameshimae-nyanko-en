@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.append(str(ROOT / "tools"))
 from check_rom import check  # noqa: E402
+import export_boxes  # noqa: E402
 import insert  # noqa: E402
 import rompack  # noqa: E402
 
@@ -53,7 +54,11 @@ def main(argv: list[str]) -> int:
     if not args.identity and _has_translations():
         out = args.out or DEFAULT_OUT
         writes = ROOT / "build" / "writes.txt"
-        rom, n = insert.build_patched_rom(SRC, SCRIPT, out, marker=False, writes_path=writes)
+        strings = ROOT / "build" / "strings.tsv"
+        rom, n = insert.build_patched_rom(
+            SRC, SCRIPT, out, marker=False, writes_path=writes, strings_path=strings
+        )
+        export_boxes.export_text_tsv(ROOT / "build" / "text.tsv")
         print(f"built {out.relative_to(ROOT)} ({len(rom)} bytes, sha1 {rompack.sha1(rom)}, {n} entries)")
         return 0
 

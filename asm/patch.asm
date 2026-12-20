@@ -147,16 +147,16 @@ org $00B5C1
 org $00B60E
     lda.l !TBL_TSTR+$1E,x : sta $89 : lda.l !TBL_TSTR+$1F,x
 
-; COM edit (adjust row-0 start X $C0->$C4, step $28->$2C so "Normal / Smart / Genius" have generous gaps)
+; COM edit (adjust row-0 start X $C0->$C6, step $28->$30 so "Normal / Smart / Genius" have generous even gaps)
 org $00B64C
     lda.b #!OAM_OPT_COM&$FF : sta $89
     lda.b #!OAM_OPT_COM>>8  : sta $8A
 org $00B65F
-    lda #$C4
+    lda #$C6
 org $00B668
     lda.l !TBL_TSTR+$04,x : sta $89 : lda.l !TBL_TSTR+$05,x
 org $00B6A0
-    sbc #$2C
+    sbc #$30
 org $00B6B5
     lda.l !TBL_TSTR+$0A,x : sta $89 : lda.l !TBL_TSTR+$0B,x
 org $00B704

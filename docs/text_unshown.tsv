@@ -1,0 +1,2 @@
+# id	reason
+oam_opt_desc_breed_unused	unreferenced in ROM: no pointer table or code references 0F:C016 (unused breed option description; 0F:BE7C has only 5 entries for order/com/rules/solo/return)

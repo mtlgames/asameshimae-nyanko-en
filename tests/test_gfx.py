@@ -38,7 +38,7 @@ def test_redraw_renders(rid):
 SPILL_WAIVED = {
     "gfx_17_cat_out_sign": ((0, 1, 0, 0), "the sign's frame shading is index 12 too (x=28)"),
     "gfx_17b_cat_out_sign_turned": ((0, 1, 1, 0), "the sign's top edge and right shading are index 12 too"),
-    "gfx_19_password_heading": ((0, 6, 1, 0), "the wood-grain line at y=92 is index 15 too"),
+    "gfx_19_password_heading": ((0, 12, 3, 7), "wood-grain highlight line at y=92 (index 15) connects to the sign's right border (index 12/13) across the widened 104px sign rect; checked visually 2026-12-21"),
 }
 
 @pytest.mark.parametrize("rid", sorted(gfx.rows()))

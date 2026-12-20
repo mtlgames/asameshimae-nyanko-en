@@ -36,7 +36,7 @@ def export_text_tsv(out_path: Path, widths_path: Path | None = None) -> int:
                 continue
             rows.append(f"{e['id']}\t{e['box']}\t{jp}\t{en}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+    out_path.write_text("# id\tgroup\tjp\ten\n" + "\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     if widths_path is not None:
         wrows = [f"{ch}\t{fonts.WIDTH_8X8[ch]}" for ch in fonts.ASCII_CHARS]
         widths_path.parent.mkdir(parents=True, exist_ok=True)

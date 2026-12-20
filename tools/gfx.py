@@ -105,6 +105,8 @@ def mask_for(text, r):
     canvas = [[0] * w for _ in range(h)]
     y0 = (h - lh * len(lines)) // 2
     for li, line in enumerate(lines):
+        if font == "tall":
+            line = line.replace(" ", "  ")
         c = fonts.render_prop_canvas([line], w // wide, gh, font=base, ink=1, bg=0, align=r["align"], valign="top")
         for yy in range(lh):
             for xx in range(w):

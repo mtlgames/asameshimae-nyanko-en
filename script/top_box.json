@@ -86,7 +86,7 @@
     "00:9B37[2]"
    ],
    "jp": "そこには\\nつかえないヨ!",
-   "en": "Can't use it\\nthere!",
+   "en": "Can't use\\nit there!",
    "notes": "Cannot use item on that target",
    "cols": 14,
    "rows": 4,
@@ -197,7 +197,7 @@
     "00:9B3F[3]"
    ],
    "jp": "【さかなのほね】\\nバトルを\\nされなくなる",
-   "en": "Fish Bone\\nYour cat\\ncan't be\\nbattled.",
+   "en": "Fish Bone\\nProtects a\\ncat from\\na battle.",
    "notes": "Item description 3 (Fish Bone)",
    "cols": 14,
    "rows": 4,
@@ -241,7 +241,7 @@
     "00:9B3F[5]"
    ],
    "jp": "【マタタビ】\\nあいてのネコを\\nなかまにする",
-   "en": "Catnip\\nWins over a\\nrival cat.",
+   "en": "Catnip\\nMakes a\\nrival cat\\njoin you.",
    "notes": "Item description 5 (Catnip)",
    "cols": 14,
    "rows": 4,

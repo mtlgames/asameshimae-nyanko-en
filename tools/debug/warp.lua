@@ -73,7 +73,19 @@ local SCENES = {
   quit_prompt = { route = ROULETTE .. ";4 a;150 -;4 select;60 -" },  -- ゲームをやめる? はい いいえ
   item_use = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x00 } } }, open_item = true },
   item_pickup = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x00 } } }, open_item = true, pickup_item = 1 },
+  cat_out = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x0C } } }, open_item = true, after_item = "40 -;4 right;40 -;4 a;40 -;4 up;25 -;4 up;25 -;4 left;25 -;4 a;200 -;4 right;30 -;4 right;30 -" },
   msgview = { route = ROULETTE, msg = "cycle" },  -- the roulette's Ⓐだよ!! box waits for A: a stable box
+  topview = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x00 } } }, open_item = true, top = "cycle" },
+  battleview = { route = ROULETTE .. ";4 a;150 -;1200 -", start_battle = true, battle_msg = "cycle" },
+  cats_all = { route = CATS .. ";4 down;45 -;4 down;45 -;4 down;45 -" },
+  options_all = {
+    route = OPTIONS
+      .. ";4 a;45 -;4 right;45 -;4 b;45 -"                                              -- Cat Lineup: Normal -> Mixed
+      .. ";4 down;45 -;4 a;45 -;4 right;45 -;4 right;45 -;4 down;30 -;4 right;45 -;4 down;30 -;4 right;45 -;4 b;45 -" -- COM: Smart, Genius, Off, Off
+      .. ";4 right;45 -;4 up;45 -;4 a;45 -;4 right;45 -;4 right;45 -;4 down;30 -;4 right;45 -;4 down;30 -;4 right;45 -;4 b;45 -" -- Rules: Red, Random, Off, Off
+      .. ";4 down;45 -;4 a;45 -;4 right;45 -;4 b;45 -"                                 -- Solo: Blue -> Red
+      .. ";4 down;45 -"                                                                -- Back to Plaza desc
+  },
   win = with(PLAY, { points = WIN }),
   lose = with(PLAY, { points = LOSE }),
   draw = with(PLAY, { points = DRAW }),
@@ -113,6 +125,14 @@ end
 -- msg = n shows message n; msg = "cycle" steps 1..16 (MSG_TABLE=2: the $9B0F table), MSG_EVERY frames each
 -- (default 60) from the end of the route, logging "MSG t n frame f"; shoot with --shot-every.
 local msg_id = scene and type(scene.msg) == "number" and scene.msg or nil
+local logged_text = {}
+local function log_text(addr)
+  addr = addr & 0x7FFFFF
+  if not logged_text[addr] then
+    logged_text[addr] = true
+    L.log(string.format("TEXT %06X f%d", addr, L.frame))
+  end
+end
 local function draw_msg(id)
   local t = (MSG_TABLE == 2) and 0x009B0F or 0x009AEF
   local ptr = 0x040000 | peek(t + 2 * (id - 1)) | peek(t + 2 * (id - 1) + 1) << 8
@@ -120,8 +140,11 @@ local function draw_msg(id)
     for i = 0, 0x1B do poke(0x7E0818 + 0x52 + row * 0x40 + i, peek(ptr + row * 0x1C + i)) end
   end
   poke(0x7E0075, peek(0x7E0075) | 0x08)  -- $75 bit 3: the NMI ($00:FB0B) DMAs the shadow to VRAM $1800
+  log_text(ptr)
 end
 local msg_at
+local top_id, top_at
+local bmsg_id, bmsg_at
 local ended = false
 if scene and scene.play then  -- $00:C5FA STA $0681: the set's result is stored; stop pressing so its screen stays
   L.on_exec(0x00C5FA, 0x00C5FA, function()
@@ -136,9 +159,10 @@ if scene and scene.p2 then
   -- $0633 (pad 1 $0631, read from $4218,x at $00:83E1) as it is written
   L.on_write(0x7E0633, 0x7E0634, function(a) return peek(a == 0x7E0633 and 0x4218 or 0x4219) end)
 end
-local function draw_topbox_pickup(item_idx)
-  -- Copy topbox_01 (01:8558) into $0818+$52 (4x14 words) and item_name[item_idx-1] (01:8AD8 + 16*(i-1)) into $0818+$60 (2x4 words)
-  local ptr = 0x018558
+local function poke16(a, v) poke(a, v & 0xFF); poke(a + 1, (v >> 8) & 0xFF) end
+local function draw_topbox_pickup(item_idx, p2)
+  -- Copy topbox_01 (01:8558) or topbox_02 (01:85D8) into $0818+$52 (4x14 words) and item_name[item_idx-1] into $0818+$60
+  local ptr = p2 and 0x0185D8 or 0x018558
   for row = 0, 3 do
     for i = 0, 0x1B do poke(0x7E0818 + 0x52 + row * 0x40 + i, peek(ptr + row * 0x1C + i)) end
   end
@@ -148,10 +172,42 @@ local function draw_topbox_pickup(item_idx)
   end
   -- Clear the description icon at $0BEC/$0C2C and draw the pickup icon at $0B74/$0BB4 ($9B59[item_idx-1])
   local t = peek(0x009B59 + (item_idx - 1) * 2) | (peek(0x009B5A + (item_idx - 1) * 2) << 8)
-  local function poke16(a, v) poke(a, v & 0xFF); poke(a + 1, (v >> 8) & 0xFF) end
   poke16(0x7E0BEC, 0x2000); poke16(0x7E0BEE, 0x2000); poke16(0x7E0C2C, 0x2000); poke16(0x7E0C2E, 0x2000)
   poke16(0x7E0B74, t); poke16(0x7E0B76, t + 1); poke16(0x7E0BB4, t + 16); poke16(0x7E0BB6, t + 17)
   poke(0x7E0075, peek(0x7E0075) | 0x08)
+  log_text(ptr); log_text(iptr)
+end
+local function draw_topbox_slot(slot)
+  -- Slots 1..7: topbox_01 + item_name 1..7; slot 8: topbox_02 + item_name 1;
+  -- slots 9..11: topbox_03..05 (no icon); slots 12..17: topbox_06..11 (item desc 0..5 with icon at $0BEC/$0C2C)
+  if slot <= 7 then
+    draw_topbox_pickup(slot, false)
+  elseif slot == 8 then
+    draw_topbox_pickup(1, true)
+  else
+    local ptr = 0x018658 + (slot - 9) * 0x80
+    for row = 0, 3 do
+      for i = 0, 0x1B do poke(0x7E0818 + 0x52 + row * 0x40 + i, peek(ptr + row * 0x1C + i)) end
+    end
+    poke16(0x7E0B74, 0x2000); poke16(0x7E0B76, 0x2000); poke16(0x7E0BB4, 0x2000); poke16(0x7E0BB6, 0x2000)
+    if slot >= 12 then
+      local k = slot - 12
+      local t = peek(0x009B59 + k * 2) | (peek(0x009B5A + k * 2) << 8)
+      poke16(0x7E0BEC, t); poke16(0x7E0BEE, t + 1); poke16(0x7E0C2C, t + 16); poke16(0x7E0C2E, t + 17)
+    else
+      poke16(0x7E0BEC, 0x2000); poke16(0x7E0BEE, 0x2000); poke16(0x7E0C2C, 0x2000); poke16(0x7E0C2E, 0x2000)
+    end
+    poke(0x7E0075, peek(0x7E0075) | 0x08)
+    log_text(ptr)
+  end
+end
+local function draw_battle_bubble(id)
+  local ptr = 0x010000 | peek(0x019218 + 2 * (id - 1)) | (peek(0x019219 + 2 * (id - 1)) << 8)
+  for row = 0, 3 do
+    for i = 0, 0x0F do poke(0x7E0BDE + row * 0x40 + i, peek(ptr + row * 0x10 + i)) end
+  end
+  poke(0x7E0075, peek(0x7E0075) | 0x08)
+  log_text(ptr)
 end
 local last, k = nil, 0
 local item_sent = false
@@ -173,12 +229,25 @@ L.on_frame(function(n)
       if (peek(0x7E0076) & 0x20) ~= 0 then
         item_sent = true
         L.log("ITEM_OPEN frame " .. n)
+        if scene.after_item then queue(scene.after_item) end
       elseif L.route_done() then
         queue("4 x;20 -")
       end
+    elseif scene.top == "cycle" then
+      top_at = top_at or n
+      local id = (n - top_at) // (MSG_EVERY or 40) + 1
+      if id ~= top_id and id <= 17 then top_id = id; L.log("TOP " .. id .. " frame " .. n) end
+      if top_id then draw_topbox_slot(top_id) end
     elseif scene.pickup_item then
       draw_topbox_pickup(ITEM_ID or scene.pickup_item)
     end
+  end
+  if scene and scene.battle_msg == "cycle" and battle_sent and peek(0x7E00AD) == 0x02 and n >= 3120 then
+    poke(0x7E00A8, 0x60)  -- hold battle round timer so the speech bubble stays open across all 8 bubbles
+    bmsg_at = bmsg_at or n
+    local id = (n - bmsg_at) // (MSG_EVERY or 45) + 1
+    if id ~= bmsg_id and id <= 8 then bmsg_id = id; L.log("BMSG " .. id .. " frame " .. n) end
+    if bmsg_id then draw_battle_bubble(bmsg_id) end
   end
   if scene and scene.msg == "cycle" and L.route_done() then
     msg_at = msg_at or n

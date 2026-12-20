@@ -290,9 +290,13 @@ def width_problems(entry, en):
             sub = [TOKEN.sub("", ln).strip() for ln in raw_lines]
             if len(sub) > 2:
                 bad.append(f"too many lines beside cat ({len(sub)} > 2)")
-            for i, ln in enumerate(sub):
-                if len(ln) > 6:
-                    bad.append(f"line {i} over 6ch ({len(ln)}ch)")
+            elif len(sub) == 1:
+                if (pw := _fonts.measure_px(sub[0], "8x8")) > 45:
+                    bad.append(f"line 0 over 45px beside cat ({pw}px)")
+            else:
+                for i, ln in enumerate(sub):
+                    if len(ln) > 6:
+                        bad.append(f"line {i} over 6ch ({len(ln)}ch)")
         else:
             if len(plain_lines) > 4:
                 bad.append(f"too many lines ({len(plain_lines)} > 4)")

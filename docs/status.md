@@ -2,41 +2,51 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Phase:** 8. QA in the emulator (phase 7 insert, fit, check passed 2026-12-21). Last builds:
-  - English: `build/asameshimae_en.sfc`, sha1 `559cb1a9cc7e9dad13830ec376bef43625d91a6b` (smoke ok; all 94 text entries + all 21 graphics redraws imported; 53/53 cold-boot scenes regenerated cleanly).
+- **Phase:** 9. Release (phase 8 QA in the emulator passed 2026-12-21). Last builds:
+  - English: `build/asameshimae_en.sfc`, sha1 `f766ec9775540250a82666e91310fca4c2634626` (smoke ok; all 94 text entries + all 21 graphics redraws imported; 53/53 cold-boot scenes regenerated cleanly; 22/22 visual QA sheets `ok`; 2/2 story pass chapters `ok`; 92/93 text coverage shown + 1 unused waived; `boxes.py` 0 problems; 65/65 tests + `batches.py lint` ok).
   - Marker (2 MiB): `build/asameshimae_marker.sfc` (`boxes.py` 0 problems).
 - **Done:** Phase 0 setup. Phase 1 recon (no text encoding: all text is tiles; LZ `tools/lz.py`; graphics survey
   G1-G24 `docs/re/graphics.md`). Phase 2 debug tool (`tools/debug/warp.lua`, 53 scenes including `win_special`).
   Phase 3 identity build. Phase 4 extract (`script/*.json`, 132 entries). Phase 5 engine spike + marker build
   (fonts `tools/fonts.py`, Asar patch `asm/patch.asm`, inserter `tools/insert.py`, width gate `docs/boxes.tsv`).
   Phase 6 translate (glossary, b001 + independent review, story pass both chapters `ok`, `docs/polish.md` ticked,
-  21 graphics redraws in `gfx/rows.tsv` + `tools/gfx.py`).
-  - Phase-6 review fixes (2026-12-21, `H:\translation\.harness\reviews\asameshimae-nyanko-en-phase6.md`): added
-    `gfx_18b_win_special_heading` (`block:063B33+8000`, `$1143=$FF`, `"Special Stage!\nEnter the Password!"`),
-    `win_special` warp scene + PPU dump, chapter 1 story-pass re-review (`ok`); fixed uniform palette 5 on
-    full-clear headings (`gfx_18`, `gfx_18b`, `gfx_20`) in `tools/gfx.py`; cleared HUD Red `y=168` orphaned shadow
-    pixels (`h=24`); fixed `gfx_19_password_heading` metadata (`block:063B33+7800` BG1); deduplicated
-    `docs/polish.md`; fixed `battle` warp to poke battle start (`$76 |= 1`) deterministically and refreshed
-    `work/qa/shots/battle.png` and `work/qa/text_boxes.tsv`.
-  - Phase 7 insert, fit, check (2026-12-21): `tools/gfx_import.py` wired into `tools/insert.py` + `build.py`,
-    re-importing all 21 graphics redraws directly from the original ROM + decompressed LZ blocks (standalone build,
-    no dependency on gitignored `work/gfxsrc/`; bit-for-bit verified against `tools/gfx.py` PPU-dump renders):
-    - raw bank 09 title prompt (`04E3D1-04E850`), BG3 first-move heading (`0FC000`), BG2 HUD Blue/Red (18 tiles in
-      `0F8000`), OBJ cat "Out" sign + 2 tumbling frames across all 4 identical copies (`080000/088000/090000/098000`);
-    - LZ block `053583` (`$21:8000`): Plaza graffiti (`+2000`) and Options heading + 5 buttons (`+A000`);
-    - LZ block `06BA4E` (`$22:8000`): Island map Breakfast Island banner (`+6800`);
-    - LZ block `063B33` (relocated at `$00:9521` -> `$23:8000` in `asm/patch.asm`): win/win_special/lose headings
-      with uniform palette 5, password signboard heading in both `+7800` and `+8000`, and Retry/Quit buttons.
-    - `docs/re/allowed_ranges.txt` + `tests/test_phase7.py`: `romdiff.py --writes` audit, `romdiff.py` allowed
-      ranges (with 00/FF Asar hook range derivation), table completeness, LZ roundtrip + palette 5 check, 4-copy
-      OBJ check, LZ hook branch-target check. `tools/check.py` (64 tests + `batches.py lint`) green; `scene_states.py
-      regen` 53/53 ok on `build/asameshimae_en.sfc`; all redrawn graphics visually verified in cold-boot shots.
-- **Next:** Phase 8 QA in the emulator: run full scene tours + `msgview` (both tables) + item pickup/use + options
-  + map + match + battle + result/ending tours on `build/asameshimae_en.sfc`, generate contact sheets and zoomed
-  crops (`--zoom 2`), run `qa_gate.py` + `vqa.py` / `tools/review_agy.py` (`antigravity:gemini-4-neon-high`) for
-  independent visual-QA verdicts, run `inkbox.py` on centred/choice boxes, run `ocr_jp.py` backstop, and verify
-  `textcover.py` exits 0.
-- **Open gaps (debug tool):** `01BA00`/`02BA00`/`033A00` battle blocks for other stages/cats (check in phase 8 if
-  any text differs from `013A00`); `020000`/`021D46` unreferenced copies.
+  21 graphics redraws in `gfx/rows.tsv` + `tools/gfx.py`). Phase 7 insert, fit, check (`tools/gfx_import.py`,
+  `docs/re/allowed_ranges.txt`, `tests/test_phase7.py`).
+  - Phase 8 QA in the emulator (2026-12-21):
+    - Verified open gap: battle LZ blocks `01BA00`/`02BA00`/`033A00` hold per-breed battle animations only (no text;
+      all battle BG3 text comes from shared `0F0000`).
+    - Added `build/strings.tsv` (93 runtime CPU/WRAM addresses) and `build/text.tsv` generation to `tools/insert.py` +
+      `tools/export_boxes.py` + `build.py`; added `docs/text_unshown.tsv` (waiving only unreferenced `0F:C016`),
+      `tools/debug/cover.lua` (CPU read + `$420B` DMA coverage probe), `docs/visual-qa-brief.md`, and `tools/tour.py`
+      (built on `pool.py`, 56 EN runs + 56 JP reference runs -> 22 paired EN|JP contact sheets including zoomed 2x
+      dialogue/options/cats/match/graphics crops and live Super Ball `cat_out` signpost).
+    - Extended `tools/debug/warp.lua` with `topview` (all 11 top_box + 7 item_name slots), `battleview` (all 8 battle
+      bubbles), `cats_all` (all 4 breeds), `options_all` (all 13 option values & previews), and `cat_out`.
+    - Fixed real visual defects caught by independent visual QA (`vqa.py antigravity:gemini-4-neon-high`) and story
+      re-review (`review_agent.py`):
+      - widened narrow stage plates 2–8 cleanly (`tools/insert.py` `_patch_stage_plates`) so none overflow their border
+        and all 9 stage names centre cleanly;
+      - removed stray hardcoded `!` on item pickups (`topbox_01`/`02`), moved `"Got it!"` to row 3, added 2 px left
+        padding (`line_step=8`) on `item_name` labels, centred row 1 and padded rows 2–3 (`c_start=4`) on item
+        descriptions (`topbox_06..11`);
+      - vertically & horizontally centred all icon-adjacent `prompt_box` lines (`'s turn!`, `to pick!`, `passes!`,
+        `now!!`, `wins!`) using strictly unused `0FC000` slots (preserving `$0A3..$0A8`, `$1C0..$1C4` `ITEM X`,
+        `$1D0..$1D9`, `$1E0..$1E9`, `$1F0..$1F9`, locked by `test_match_hud_digits_preserved` in `tests/test_phase7.py`);
+      - centred all 8 battle speech bubbles, added 2-row vertically-centred strips for `[cat] wins!`/`[cat] won it!` and
+        4 px line-spaced `Ready!! / Battle!!`, widened COM Level option spacing in `asm/patch.asm` (`$C6`, step `$30`);
+      - centred `gfx_04_opt_heading` (`w=224`), `gfx_19_password_heading` (`w=104`, right under the wooden signpost),
+        `gfx_20_lose_retry_heading` (`x=8, w=240`, `"Want to\nTry Again?"`), and widened `tall` word space in
+        `tools/gfx.py` for `First Move:`;
+      - eliminated one-word last lines and rabbit-ear contact in `prompt_04`, `prompt_09`, `prompt_10`, `topbox_04`,
+        `topbox_09`, `topbox_11`, `battle_bubble_06..08`, and re-verified both story chapters `ok`.
+    - Gates verified on `build/asameshimae_en.sfc` (`f766ec97`): `qa_gate.py check` 22/22 `ok` (`scope` 0 scenes to
+      re-tour), story pass 2/2 `ok`, `textcover.py` 92/93 shown + 1 waived (0 failing), `inkbox.py` centred checks
+      passed, `ocr_jp.py` 0 unexpected Japanese, `freeze.py` 52/56 responsive (`pause` requires Start, 2P results fade
+      to title on A), `boxes.py` 0 problems, `tools/check.py` 65/65 passed, `scene_states.py regen` 53/53 ok.
+- **Next:** Phase 9 Release: configure `tools/release.py`, fill in `README.md` (with base ROM hashes and no template
+  placeholders), add the 4 project-page screenshots under `docs/screenshots/`, run release-candidate `--passes 2`
+  visual QA if needed and agent playtest across chapters, then run `python -X utf8 tools/release.py --version 1.0`
+  (do NOT run `gh release create`).
+- **Open gaps (debug tool):** `020000`/`021D46` unreferenced copies (confirmed never read during full tour).
 - **Open bugs:** none.
 - **Waiting on the user:** nothing.

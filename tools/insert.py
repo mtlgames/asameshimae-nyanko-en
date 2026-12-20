@@ -271,8 +271,71 @@ def _install_bg3_match_fonts(fc000: bytearray, ff400: bytearray) -> None:
         ff400[ov_idx * 16 : (ov_idx + 1) * 16] = tile_bytes
 
 
-def _write_prompt_tilemap(entry: dict, text: str) -> bytes:
-    """Render a prompt_box 14x4 tilemap using always-resident 8x8 ASCII ($120..$17E, pal 3)."""
+def _alloc_prompt_icon_strips(
+    fc000: bytearray,
+    entries: list[dict],
+    texts: dict[str, str],
+    extra_slots: list[int] | None = None,
+) -> dict[str, list[list[int]]]:
+    """Pre-render vertically-centred 2-row 8x8 strips into truly unused 0FC000 slots ($101..$103, $110..$113,
+    $1C0..$1CF, $1DA..$1DF, plus leftover slots from _install_item_names) — NEVER touching HUD digits
+    ($1D0..$1D9 small count digits, $1E0..$1F9 large score digits) or 0FE000 HUD labels ($1EA..$1EF/$1FA..$1FF)."""
+    free_slots = (
+        [0x0CB]
+        + list(range(0x101, 0x104))
+        + list(range(0x110, 0x114))
+        + [0x191, 0x1A0, 0x1A1, 0x1B0, 0x1B1]
+        + list(range(0x1C5, 0x1D0))
+        + list(range(0x1DA, 0x1E0))
+        + list(extra_slots or [])
+    )
+    tile_pool: dict[bytes, int] = {}
+    blank = bytes(16)
+    strips: dict[str, list[list[int]]] = {}
+
+    def pooled(t: bytes) -> int:
+        if t == blank:
+            return 0
+        if t not in tile_pool:
+            if len(tile_pool) >= len(free_slots):
+                raise ValueError(f"0FC000 prompt strip pool overflow (> {len(free_slots)} unique tiles)")
+            idx = free_slots[len(tile_pool)]
+            tile_pool[t] = idx
+            fc000[idx * 16 : (idx + 1) * 16] = t
+        return tile_pool[t]
+
+    for e in entries:
+        text = texts[e["id"]]
+        if not any(tok in text for tok in ("{cat1}", "{cat2}", "Ⓐ")):
+            continue
+        clean = text.replace("{cat1}", "").replace("{cat2}", "").replace("Ⓐ", "").lstrip(" ")
+        if "\n" in clean.replace("\\n", "\n"):
+            continue
+        if clean not in strips:
+            if clean.startswith("'"):
+                pad_l = 0
+            elif clean == "passes!":
+                pad_l = 5
+            elif clean == "wins!":
+                pad_l = 0  # preceded by a full blank tile (8 px) in _write_prompt_tilemap
+            else:
+                pad_l = 2
+            pw = pad_l + fonts.measure_px(clean, "8x8")
+            n_cols = max(1, (pw + 7) // 8)
+            sub = fonts.render_prop_canvas([clean], n_cols * 8 - pad_l, 16, font="8x8", ink=2, bg=0, shadow=3, align="left", valign="center")
+            canvas = [[0] * (n_cols * 8) for _ in range(16)]
+            for y in range(16):
+                canvas[y][pad_l:] = sub[y]
+            ts = fonts.canvas_to_tiles(canvas, bpp=2)
+            row0 = [(0x2C00 | pooled(ts[c])) if ts[c] != blank else 0x2000 for c in range(n_cols)]
+            row1 = [(0x2C00 | pooled(ts[n_cols + c])) if ts[n_cols + c] != blank else 0x2000 for c in range(n_cols)]
+            strips[clean] = [row0, row1]
+    return strips
+
+
+def _write_prompt_tilemap(entry: dict, text: str, icon_strips: dict[str, list[list[int]]] | None = None) -> bytes:
+    """Render a prompt_box 14x4 tilemap using always-resident 8x8 ASCII ($120..$17E, pal 3)
+    and vertically-centred 2-row strips for icon-adjacent lines."""
     # Preserve border and optional rabbit from original words
     orig_rows = [[int(w, 16) for w in row.split()] for row in entry["words"]]
     has_rabbit = (orig_rows[0][1] & 0x3FF) == 0x182
@@ -286,8 +349,9 @@ def _write_prompt_tilemap(entry: dict, text: str) -> bytes:
 
     left_col = 3 if has_rabbit else 1
     right_col = 12  # inclusive
+    inner_w = right_col - left_col + 1
 
-    # Handle {cat1}/{cat2} or Ⓐ inline 16x16 icon at (left_col..left_col+1, rows 1..2)
+    # Handle {cat1}/{cat2} or Ⓐ inline 16x16 icon at rows 1..2
     cat_pal = None
     has_a = False
     if "{cat1}" in text:
@@ -300,39 +364,64 @@ def _write_prompt_tilemap(entry: dict, text: str) -> bytes:
         has_a = True
         text = text.replace("Ⓐ", "").lstrip(" ")
 
-    if cat_pal is not None:
-        pbits = 0x2000 | (cat_pal << 10)
-        grid[1][left_col] = pbits | 0x104
-        grid[1][left_col + 1] = pbits | 0x105
-        grid[2][left_col] = pbits | 0x114
-        grid[2][left_col + 1] = pbits | 0x115
-        text_left = left_col + 2
-    elif has_a:
-        grid[1][left_col] = 0x2400 | 0x106
-        grid[1][left_col + 1] = 0x2400 | 0x107
-        grid[2][left_col] = 0x2400 | 0x116
-        grid[2][left_col + 1] = 0x2400 | 0x117
-        text_left = left_col + 2
-    else:
-        text_left = left_col
-
     has_icon = (cat_pal is not None) or has_a
-    raw_lines = text.replace("\\n", "\n").split("\n")
-    y0 = 1 if len(raw_lines) <= 2 else 0
+    if has_icon and icon_strips and text in icon_strips:
+        strip = icon_strips[text]
+        n_cols = len(strip[0])
+        gap_cols = 1 if text == "wins!" else 0
+        total_w = 2 + gap_cols + n_cols
+        if total_w > inner_w:
+            raise ValueError(f"{entry['id']} icon+strip too wide ({total_w} > {inner_w}): {text!r}")
+        icon_col = left_col + (inner_w - total_w + (1 if has_rabbit else 0)) // 2
+        if cat_pal is not None:
+            pbits = 0x2000 | (cat_pal << 10)
+            grid[1][icon_col] = pbits | 0x104
+            grid[1][icon_col + 1] = pbits | 0x105
+            grid[2][icon_col] = pbits | 0x114
+            grid[2][icon_col + 1] = pbits | 0x115
+        else:
+            grid[1][icon_col] = 0x2400 | 0x106
+            grid[1][icon_col + 1] = 0x2400 | 0x107
+            grid[2][icon_col] = 0x2400 | 0x116
+            grid[2][icon_col + 1] = 0x2400 | 0x117
+        for c in range(n_cols):
+            grid[1][icon_col + 2 + gap_cols + c] = strip[0][c]
+            grid[2][icon_col + 2 + gap_cols + c] = strip[1][c]
+    else:
+        if cat_pal is not None:
+            pbits = 0x2000 | (cat_pal << 10)
+            grid[1][left_col] = pbits | 0x104
+            grid[1][left_col + 1] = pbits | 0x105
+            grid[2][left_col] = pbits | 0x114
+            grid[2][left_col + 1] = pbits | 0x115
+            text_left = left_col + 2
+        elif has_a:
+            grid[1][left_col] = 0x2400 | 0x106
+            grid[1][left_col + 1] = 0x2400 | 0x107
+            grid[2][left_col] = 0x2400 | 0x116
+            grid[2][left_col + 1] = 0x2400 | 0x117
+            text_left = left_col + 2
+        else:
+            text_left = left_col
 
-    for li, line in enumerate(raw_lines[:4]):
-        r = y0 + li
-        if r >= 4:
-            break
-        c_start = text_left if (has_icon and r in (1, 2)) else left_col
-        avail = right_col - c_start + 1
-        if len(line) > avail:
-            raise ValueError(f"{entry['id']} line {li} too wide ({len(line)} > {avail}): {line!r}")
-        x = c_start + ((avail - len(line)) // 2 if (not has_icon and len(raw_lines) <= 2) else 0)
-        for ch in line:
-            code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
-            grid[r][x] = 0x2C00 | (0x100 + code)  # pal 3, priority 1
-            x += 1
+        raw_lines = text.replace("\\n", "\n").split("\n")
+        y0 = 1 if len(raw_lines) <= 2 else 0
+
+        for li, line in enumerate(raw_lines[:4]):
+            r = y0 + li
+            if r >= 4:
+                break
+            c_start = text_left if (has_icon and r in (1, 2)) else left_col
+            avail = right_col - c_start + 1
+            if len(line) > avail:
+                raise ValueError(f"{entry['id']} line {li} too wide ({len(line)} > {avail}): {line!r}")
+            # Round up when beside rabbit so 9-char lines start at col 4, clear of the rabbit's ear
+            pad = (avail - len(line) + (1 if has_rabbit else 0)) // 2
+            x = c_start + (pad if not has_icon else 0)
+            for ch in line:
+                code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
+                grid[r][x] = 0x2C00 | (0x100 + code)  # pal 3, priority 1
+                x += 1
 
     buf = bytearray()
     for r in range(4):
@@ -370,23 +459,29 @@ def _write_topbox_tilemap(entry: dict, text: str) -> bytes:
             for i, ch in enumerate(l0[:2]):
                 code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
                 grid[0][3 + i] = 0x2C00 | (0x100 + code)
-        grid[1][11] = 0x2C00 | (0x100 + ord("!"))
+        # Single-line "Got it!" sits on row 3 (bottom row, matching JP てにいれた!) for clean vertical breathing room
+        base_r = 3 if len(raw_lines[1:3]) == 1 else 2
         for li, line in enumerate(raw_lines[1:3]):
             if len(line) > 12:
                 raise ValueError(f"{eid} line {li+1} > 12 cols: {line!r}")
             x = 1 + (12 - len(line)) // 2
             for ch in line:
                 code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
-                grid[2 + li][x] = 0x2C00 | (0x100 + code)
+                grid[base_r + li][x] = 0x2C00 | (0x100 + code)
                 x += 1
     elif eid.startswith("topbox_06") or eid.startswith("topbox_07") or eid.startswith("topbox_08") or eid.startswith("topbox_09") or eid.startswith("topbox_10") or eid.startswith("topbox_11"):
-        # Item description: rows 0-1 have 12 cols (1..12); rows 2-3 have 10 cols (3..12) because cols 1-2 hold the 16x16 item icon!
+        # Item description: rows 0-1 have 12 cols (1..12, centred so row 1 stays clear of the icon corner & descenders);
+        # rows 2-3 have cols 1-2 holding the 16x16 item icon, so leave a 1-tile gap at col 3 (c_start=4, 9 cols).
         for r, line in enumerate(raw_lines[:4]):
-            c_start = 1 if r < 2 else 3
-            avail = 12 if r < 2 else 10
+            if r < 2:
+                c_start, avail = 1, 12
+            elif len(line) <= 9:
+                c_start, avail = 4, 9
+            else:
+                c_start, avail = 3, 10
             if len(line) > avail:
                 raise ValueError(f"{eid} row {r} > {avail} cols: {line!r}")
-            x = c_start + ((avail - len(line)) // 2 if r == 0 else 0)
+            x = c_start + ((avail - len(line)) // 2 if r < 2 else 0)
             for ch in line:
                 code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
                 grid[r][x] = 0x2C00 | (0x100 + code)
@@ -413,7 +508,9 @@ def _write_topbox_tilemap(entry: dict, text: str) -> bytes:
     return bytes(buf)
 
 
-def _install_item_names(fc000: bytearray, entries: list[dict], texts: dict[str, str]) -> dict[str, bytes]:
+def _install_item_names(
+    fc000: bytearray, entries: list[dict], texts: dict[str, str], leftover_out: list[int] | None = None
+) -> dict[str, bytes]:
     """Pre-render 7 proportional 32x16 item_name labels into free tiles of 0FC000 outside $120..$17F."""
     free_slots = (
         list(range(0x108, 0x110))
@@ -430,7 +527,16 @@ def _install_item_names(fc000: bytearray, entries: list[dict], texts: dict[str, 
 
     for e in entries:
         lines = texts[e["id"]].replace("\\n", "\n").split("\n")[:2]
-        canvas = fonts.render_prop_canvas(lines, 32, 16, font="tiny", ink=2, bg=0, shadow=3, align="left", valign="center")
+        # 2 px left padding separates every item name from the white item-icon border;
+        # valign="top" + line_step=7 leaves 2 px clear above "Got it!" on row 2.
+        pad_l = 2 if max(fonts.measure_px(ln, "tiny") for ln in lines) <= 30 else 0
+        sub = fonts.render_prop_canvas(
+            lines, 32 - pad_l, 16, font="tiny", ink=2, bg=0, shadow=3, align="left",
+            valign="top", line_step=8,
+        )
+        canvas = [[0] * 32 for _ in range(16)]
+        for y in range(16):
+            canvas[y][pad_l:] = sub[y]
         tiles = fonts.canvas_to_tiles(canvas, bpp=2)
         words = []
         for t in tiles:
@@ -449,6 +555,8 @@ def _install_item_names(fc000: bytearray, entries: list[dict], texts: dict[str, 
         for w in words:
             buf.extend(_u16_le(w))
         out_tilemaps[e["id"]] = bytes(buf)
+    if leftover_out is not None:
+        leftover_out.extend(free_slots[slot_pos:])
     return out_tilemaps
 
 
@@ -607,6 +715,37 @@ def _install_battle_font_and_menu(f0000: bytearray, menu_text: str) -> None:
             f0000[t * 16 : (t + 1) * 16] = ts[r * 8 + col]
 
 
+def _install_battle_cat_strips(f0000: bytearray, texts: dict[str, str]) -> dict[str, list[list[int]]]:
+    """Pre-render vertically-centred 2-row strips into freed 0F0000 slots ($072..$07D, $082..$08D)
+    for single-line '{cat} ...' battle bubbles so text aligns vertically beside the 16x16 cat icon."""
+    strips: dict[str, list[list[int]]] = {}
+    cursor = 0
+    for eid in ("battle_bubble_04_win_p1", "battle_bubble_06_victory_p1"):
+        word = texts[eid].replace("{cat1}", "").replace("{cat2}", "").strip()
+        if "\n" in word.replace("\\n", "\n") or word in strips:
+            continue
+        pad_l = 3
+        pw = pad_l + fonts.measure_px(word, "8x8")
+        n_cols = min(6, max(1, (pw + 7) // 8))
+        if cursor + n_cols > 12:
+            raise ValueError(f"0F0000 battle strip overflow for {word!r}")
+        sub = fonts.render_prop_canvas([word], n_cols * 8 - pad_l, 16, font="8x8", ink=3, bg=1, shadow=2, align="left", valign="center")
+        canvas = [[1] * (n_cols * 8) for _ in range(16)]
+        for y in range(16):
+            canvas[y][pad_l:] = sub[y]
+        ts = fonts.canvas_to_tiles(canvas, bpp=2)
+        row0, row1 = [], []
+        for col in range(n_cols):
+            t0, t1 = 0x72 + cursor + col, 0x82 + cursor + col
+            f0000[t0 * 16 : (t0 + 1) * 16] = ts[col]
+            f0000[t1 * 16 : (t1 + 1) * 16] = ts[n_cols + col]
+            row0.append(0x2000 | t0)
+            row1.append(0x2000 | t1)
+        strips[word] = [row0, row1]
+        cursor += n_cols
+    return strips
+
+
 BATTLE_MENU_COL8 = (0x6B, 0x6C, 0x6D, 0x6E, 0x6F)  # all-zero, unreferenced tiles in the original 0F0000 set
 BATTLE_MENU_MAP = 0x0227B0  # file offset of 04:A7B0, 32x7 BG3 tilemap: speech bubble cols 2-12, menu cols 20-30
 
@@ -625,22 +764,47 @@ def _widen_battle_menu_tilemap(tm: bytes) -> bytes:
     return b"".join(_u16_le(w) for w in words)
 
 
-def _write_battle_bubble_tilemap(entry: dict, text: str) -> bytes:
+def _install_battle_go_block(f0000: bytearray, text: str) -> list[list[int]]:
+    """Pre-render 2-line battle_bubble_03_go ('Ready!!\\nBattle!!') into 6x3 freed 0F0000 tiles
+    ($090..$09F, $07E..$07F) with a clean 4 px gap between lines so descenders never collide."""
+    raw_lines = text.replace("\\n", "\n").split("\n")[:2]
+    slots = list(range(0x90, 0xA0)) + [0x7E, 0x7F]
+    canvas = fonts.render_prop_canvas(
+        raw_lines, 48, 24, font="8x8", ink=3, bg=1, shadow=2, align="center", valign="center", line_step=12
+    )
+    ts = fonts.canvas_to_tiles(canvas, bpp=2)  # 6 cols x 3 rows = 18 tiles
+    rows_out: list[list[int]] = []
+    for r in range(3):
+        row_w = []
+        for c in range(6):
+            tid = slots[r * 6 + c]
+            f0000[tid * 16 : (tid + 1) * 16] = ts[r * 6 + c]
+            row_w.append(0x2000 | tid)
+        rows_out.append(row_w)
+    return rows_out
+
+
+def _write_battle_bubble_tilemap(
+    entry: dict,
+    text: str,
+    cat_strips: dict[str, list[list[int]]] | None = None,
+    go_block: list[list[int]] | None = None,
+) -> bytes:
     """Render an 8x4 battle_bubble tilemap using 0F0000 8x8 ASCII ($0A0..$0FE)."""
     orig_rows = [[int(w, 16) for w in row.split()] for row in entry["words"]]
     grid = [[0x2010 for _ in range(8)] for _ in range(4)]  # $010 = white bubble paper
     eid = entry["id"]
 
     if "Ⓧ" in text:
-        # Keep 16x16 X/Y/B icons on rows 0..1 cols 0..5, clear cols 6..7
+        # Centre 16x16 X/Y/B icons across cols 1..6 on rows 0..1 (1 blank col each side)
         for r in range(2):
             for c in range(6):
-                grid[r][c] = orig_rows[r][c]
+                grid[r][1 + c] = orig_rows[r][c]
         raw_lines = [ln for ln in text.replace("\\n", "\n").split("\n") if not any(b in ln for b in "ⓍⓎⒷ")]
         for li, line in enumerate(raw_lines[:2]):
             if len(line) > 8:
                 raise ValueError(f"{eid} line {li} > 8 cols: {line!r}")
-            x = (8 - len(line)) // 2
+            x = (8 - len(line) + 1) // 2
             for ch in line:
                 code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
                 grid[2 + li][x] = 0x2000 | (0xA0 + (code - 0x20))
@@ -648,27 +812,42 @@ def _write_battle_bubble_tilemap(entry: dict, text: str) -> bytes:
     elif "{cat1}" in text or "{cat2}" in text:
         cat_pal = 4 if "{cat1}" in text else 5
         pbits = 0x2000 | (cat_pal << 10)
-        grid[1][0] = pbits | 0x070
-        grid[1][1] = pbits | 0x071
-        grid[2][0] = pbits | 0x080
-        grid[2][1] = pbits | 0x081
         clean = text.replace("{cat1}", "").replace("{cat2}", "").strip()
         raw_lines = clean.replace("\\n", "\n").split("\n")
-        for li, line in enumerate(raw_lines[:2]):
-            if len(line) > 6:
-                raise ValueError(f"{eid} line {li} > 6 cols beside cat: {line!r}")
-            x = 2
-            for ch in line:
-                code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
-                grid[1 + li][x] = 0x2000 | (0xA0 + (code - 0x20))
-                x += 1
+        if len(raw_lines) == 1 and cat_strips is not None and clean in cat_strips:
+            strip = cat_strips[clean]
+            icon_col = (8 - (2 + len(strip[0]))) // 2
+            grid[1][icon_col] = pbits | 0x070
+            grid[1][icon_col + 1] = pbits | 0x071
+            grid[2][icon_col] = pbits | 0x080
+            grid[2][icon_col + 1] = pbits | 0x081
+            for c, (w0, w1) in enumerate(zip(strip[0], strip[1])):
+                grid[1][icon_col + 2 + c] = w0
+                grid[2][icon_col + 2 + c] = w1
+        else:
+            grid[1][0] = pbits | 0x070
+            grid[1][1] = pbits | 0x071
+            grid[2][0] = pbits | 0x080
+            grid[2][1] = pbits | 0x081
+            for li, line in enumerate(raw_lines[:2]):
+                if len(line) > 6:
+                    raise ValueError(f"{eid} line {li} > 6 cols beside cat: {line!r}")
+                x = 3 if len(line) <= 5 else 2
+                for ch in line:
+                    code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
+                    grid[1 + li][x] = 0x2000 | (0xA0 + (code - 0x20))
+                    x += 1
+    elif go_block is not None and eid == "battle_bubble_03_go":
+        for r in range(3):
+            for c in range(6):
+                grid[r][1 + c] = go_block[r][c]
     else:
         raw_lines = text.replace("\\n", "\n").split("\n")
         y0 = 1 if len(raw_lines) <= 2 else 0
         for li, line in enumerate(raw_lines[:4]):
             if len(line) > 8:
                 raise ValueError(f"{eid} line {li} > 8 cols: {line!r}")
-            x = (8 - len(line)) // 2
+            x = (8 - len(line) + 1) // 2
             for ch in line:
                 code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
                 grid[y0 + li][x] = 0x2000 | (0xA0 + (code - 0x20))
@@ -708,14 +887,30 @@ def _patch_stage_plates(blk_map: bytearray, entries: list[dict], texts: dict[str
         hdr = lines[0] if lines else ""
         name = lines[1] if len(lines) > 1 else ""
 
-        # Row 1: header (10 cols, pal 2 = 0x2800); over 10 chars ("Special Stage") it is drawn proportionally in
-        # FONT_TINY into pooled tiles instead of being cut (D4)
-        for c in range(1, 11):
+        # Find original right border column (6001 on row 0) and widen box cleanly up to col 11 if needed
+        orig_rb = next(c for c in range(1, 12) if grid[0][c] == 0x6001)
+        orig_inner = orig_rb - 1
+        need_hdr = 10 if len(hdr) > 10 else len(hdr)
+        need_name = (fonts.measure_px(name, "8x16") + 4 + 7) // 8 if name else 0
+        inner_cols = min(10, max(orig_inner, need_hdr, need_name))
+        rb = inner_cols + 1
+        if rb > orig_rb:
+            for c in range(orig_rb, rb):
+                grid[0][c] = 0x2002  # top border
+                grid[4][c] = 0xA002  # bottom border
+            grid[0][rb] = 0x6001
+            grid[1][rb] = 0x6011
+            grid[2][rb] = 0x6011
+            grid[3][rb] = 0x6011
+            grid[4][rb] = 0xE001
+
+        # Row 1: header (inner_cols cols, pal 2 = 0x2800); over 10 chars ("Special Stage") in FONT_TINY
+        for c in range(1, rb):
             grid[1][c] = 0x2000
         if len(hdr) > 10:
-            if fonts.measure_px(hdr, "tiny") > 80:
-                raise ValueError(f"{e['id']} header over 80 px in the tiny font: {hdr!r}")
-            c8 = fonts.render_prop_canvas([hdr], 80, 8, font="tiny", ink=1, bg=0, shadow=2, align="left", valign="top")
+            if fonts.measure_px(hdr, "tiny") > inner_cols * 8:
+                raise ValueError(f"{e['id']} header over {inner_cols * 8} px in the tiny font: {hdr!r}")
+            c8 = fonts.render_prop_canvas([hdr], inner_cols * 8, 8, font="tiny", ink=1, bg=0, shadow=2, align="left", valign="top")
             for col, t in enumerate(fonts.canvas_to_tiles(c8, bpp=2)):
                 if t != blank_tile:
                     grid[1][1 + col] = 0x2800 | pooled(t)
@@ -724,14 +919,14 @@ def _patch_stage_plates(blk_map: bytearray, entries: list[dict], texts: dict[str
                 g = fonts.FONT_8X8_CENTERED[ch if 0x20 <= ord(ch) <= 0x7E else "?"]
                 grid[1][1 + i] = 0x2800 | pooled(fonts.encode_2bpp_tile(fonts.glyph_to_pixels(g, ink=1, bg=0, shadow=2)))
 
-        # Rows 2..3: stage name (10x2 tiles, pal 1 = 0x2400)
+        # Rows 2..3: stage name (inner_cols x 2 tiles, pal 1 = 0x2400, centred inside the plate's real interior)
         for r in (2, 3):
-            for c in range(1, 11):
+            for c in range(1, rb):
                 grid[r][c] = 0x2000
-        c16 = fonts.render_prop_canvas([name], 80, 16, font="8x16", ink=1, bg=0, shadow=2, align="center", valign="center")
+        c16 = fonts.render_prop_canvas([name], inner_cols * 8, 16, font="8x16", ink=1, bg=0, shadow=2, align="center", valign="center")
         for i, t in enumerate(fonts.canvas_to_tiles(c16, bpp=2)):
             if t != blank_tile:
-                grid[2 + i // 10][1 + i % 10] = 0x2400 | pooled(t)
+                grid[2 + i // inner_cols][1 + i % inner_cols] = 0x2400 | pooled(t)
 
         buf = bytearray()
         for r in range(6):
@@ -749,7 +944,7 @@ def _patch_plaza_options_block_and_bank20(
     blk_plaza: bytearray,
     oam_entries: list[dict],
     texts: dict[str, str],
-) -> None:
+) -> dict[str, int]:
     """Install Options 8x16 (nb=0) & 8x8 (nb=1) ASCII fonts, pack Plaza/Cats 16x16 OAM strips,
     and write all relocated OAM lists, tile_str_opt, pointer tables, and opt8_widths into bank $20."""
     # A. Options nb=0 (053583+$7000..+$8FFF, 256 4bpp tiles): 95-glyph 8x16 ASCII font
@@ -1027,6 +1222,21 @@ def _patch_plaza_options_block_and_bank20(
         "tbl_tstr", orig, log,
     )
 
+    addrs: dict[str, int] = {}
+    for eid, (_file_off, cpu_lo) in DIRECT_OAM_SLOTS.items():
+        if eid != "data_0F_C0D1_opt_boxes":
+            addrs[eid] = 0x200000 | cpu_lo
+    for eid, cpu_lo in dyn_addr.items():
+        if eid != "oam_opt_empty":
+            addrs[eid] = 0x200000 | cpu_lo
+    for e in oam_entries:
+        if e["format"] == "tile_string":
+            orig_cpu = int(e["addr"].split(":")[1], 16)
+            addrs[e["id"]] = 0x200000 | tstr_addr_by_orig_cpu[orig_cpu]
+        elif e["id"] == "oam_opt_desc_breed_unused":
+            addrs[e["id"]] = int(e["addr"].replace(":", ""), 16)
+    return addrs
+
 
 def build_patched_rom(
     orig_rom_path: Path,
@@ -1034,6 +1244,7 @@ def build_patched_rom(
     out_path: Path,
     marker: bool = False,
     writes_path: Path | None = None,
+    strings_path: Path | None = None,
 ) -> tuple[bytes, int]:
     """Build the 2 MiB patched ROM (marker or English) and return (rom_bytes, entries_written)."""
     orig = orig_rom_path.read_bytes()
@@ -1086,21 +1297,25 @@ def build_patched_rom(
     ff000 = bytearray(orig[0xFF000:0xFF400])
     _install_bg3_match_fonts(fc000, ff400)
 
-    # prompt_box (17 entries)
-    for e in docs["prompt_box.json"]["entries"]:
-        off = int(e["file_off"], 16)
-        put(rom, off, _write_prompt_tilemap(e, texts[e["id"]]), f"prompt:{e['id']}", orig, log)
-
     # top_box (11 entries) + item_name (7 entries)
     top_entries = [e for e in docs["top_box.json"]["entries"] if e["box"] == "top_box"]
     item_entries = [e for e in docs["top_box.json"]["entries"] if e["box"] == "item_name"]
     for e in top_entries:
         off = int(e["file_off"], 16)
         put(rom, off, _write_topbox_tilemap(e, texts[e["id"]]), f"topbox:{e['id']}", orig, log)
-    item_tms = _install_item_names(fc000, item_entries, texts)
+    item_leftover: list[int] = []
+    item_tms = _install_item_names(fc000, item_entries, texts, leftover_out=item_leftover)
     for e in item_entries:
         off = int(e["file_off"], 16)
         put(rom, off, item_tms[e["id"]], f"item:{e['id']}", orig, log)
+
+    # prompt_box (17 entries)
+    icon_strips = None if marker else _alloc_prompt_icon_strips(
+        fc000, docs["prompt_box.json"]["entries"], texts, extra_slots=item_leftover
+    )
+    for e in docs["prompt_box.json"]["entries"]:
+        off = int(e["file_off"], 16)
+        put(rom, off, _write_prompt_tilemap(e, texts[e["id"]], icon_strips=icon_strips), f"prompt:{e['id']}", orig, log)
 
     _install_hud_sides(fc000, texts)
     hud_entries = [e for e in docs["match_ui.json"]["entries"] if e["box"] == "hud_mode"]
@@ -1121,18 +1336,22 @@ def build_patched_rom(
     # 3. Battle BG3 tileset (0F0000) & battle_bubble tilemaps
     f0000 = bytearray(orig[0xF0000:0xF1000])
     _install_battle_font_and_menu(f0000, texts["battle_menu"])
+    cat_strips = None if marker else _install_battle_cat_strips(f0000, texts)
+    go_block = None if marker else _install_battle_go_block(f0000, texts["battle_bubble_03_go"])
     put(rom, 0xF0000, bytes(f0000), "chr:0F0000", orig, log)
     put(rom, BATTLE_MENU_MAP, _widen_battle_menu_tilemap(orig[BATTLE_MENU_MAP:BATTLE_MENU_MAP + 0x1C0]),
         "battle_menu:tilemap", orig, log)
     for e in docs["match_ui.json"]["entries"]:
         if e["box"] == "battle_bubble":
             off = int(e["file_off"], 16)
-            put(rom, off, _write_battle_bubble_tilemap(e, texts[e["id"]]), f"battle:{e['id']}", orig, log)
+            put(rom, off, _write_battle_bubble_tilemap(e, texts[e["id"]], cat_strips=cat_strips, go_block=go_block), f"battle:{e['id']}", orig, log)
 
     # 4. Decompress LZ blocks 053583 (plaza/options), 06BA4E (island map), 063B33 (result screens)
     blk_plaza_raw, _ = lz.decompress(orig, 0x053583)
     blk_plaza = bytearray(blk_plaza_raw)
-    _patch_plaza_options_block_and_bank20(rom, orig, log, blk_plaza, docs["oam_lists.json"]["entries"], texts)
+    oam_addrs = _patch_plaza_options_block_and_bank20(
+        rom, orig, log, blk_plaza, docs["oam_lists.json"]["entries"], texts
+    )
 
     blk_map_raw, _ = lz.decompress(orig, 0x06BA4E)
     blk_map = bytearray(blk_map_raw)
@@ -1178,4 +1397,19 @@ def build_patched_rom(
     if writes_path is not None:
         writes_path.parent.mkdir(parents=True, exist_ok=True)
         writes_path.write_text("\n".join(log) + "\n", encoding="utf-8", newline="\n")
+    if strings_path is not None:
+        srows = ["# id\taddr"]
+        for fname in ("prompt_box.json", "top_box.json", "match_ui.json"):
+            for e in docs[fname]["entries"]:
+                if e.get("non_text"):
+                    continue
+                srows.append(f"{e['id']}\t{int(e['addr'].replace(':', ''), 16):06X}")
+        for e in docs["stage_plates.json"]["entries"]:
+            blk_off = int(e["file_off"].split("+")[1], 16)
+            srows.append(f"{e['id']}\t{0x7F0000 | blk_off:06X}")
+        for e in docs["oam_lists.json"]["entries"]:
+            if e["id"] in oam_addrs:
+                srows.append(f"{e['id']}\t{oam_addrs[e['id']]:06X}")
+        strings_path.parent.mkdir(parents=True, exist_ok=True)
+        strings_path.write_text("\n".join(srows) + "\n", encoding="utf-8", newline="\n")
     return bytes(rom), len(texts) + gfx_count
