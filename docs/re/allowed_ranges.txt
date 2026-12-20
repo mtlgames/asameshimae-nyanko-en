@@ -1,0 +1,62 @@
+# Allowed non-asm write ranges for Asameshimae Nyanko (SNES) English build (inclusive hex offsets).
+# Asm hook sites (including header $7FD7) are derived from asm/patch.asm on 00/FF images by tests/test_phase7.py.
+# Any changed byte outside these ranges + asm/patch.asm fails romdiff.
+
+# Bank $01: battle bubbles (01:8358), top boxes (01:8558), item names (01:8AD8)
+008358-008B47
+
+# Bank $04: battle menu tilemap (04:A7B0), prompt boxes (04:B200), HUD mode tilemaps (04:BC92)
+0227B0-02296F
+023200-023A7F
+023C92-023CD1
+
+# Bank $09: title prompt BG1 4bpp tiles ($0B3..$0D6 at 04CD71 + t*32)
+04E3D1-04E850
+
+# Banks $10-$13: cat OBJ sprite "Out" sign + 2 tumbling frames (4 identical copies)
+081A00-081A7F
+081C00-081C7F
+086820-08687F
+086A20-086AFF
+086C20-086CFF
+086E20-086E7F
+089A00-089A7F
+089C00-089C7F
+08E820-08E87F
+08EA20-08EAFF
+08EC20-08ECFF
+08EE20-08EE7F
+091A00-091A7F
+091C00-091C7F
+096820-09687F
+096A20-096AFF
+096C20-096CFF
+096E20-096E7F
+099A00-099A7F
+099C00-099C7F
+09E820-09E87F
+09EA20-09EAFF
+09EC20-09ECFF
+09EE20-09EE7F
+
+# Bank $1E: battle BG3 2bpp tileset (ASCII font + battle_menu)
+0F0000-0F0FFF
+
+# Bank $1F: match BG2 HUD Blue/Red tiles (0F8000 + t*32: 18 exact tiles), BG3 tileset, initial HUD map row, banners/quit/item overlay
+0FB8E0-0FB93F
+0FB9C0-0FB9FF
+0FBA80-0FBADF
+0FBB00-0FBB5F
+0FBB80-0FBB9F
+0FBDA0-0FBDFF
+0FBFA0-0FBFFF
+0FC000-0FDFFF
+0FE1F6-0FE1FD
+0FE800-0FF9FF
+
+# Expanded ROM banks $20-$23 (new free space past original 1 MiB ROM end)
+#   $20 (100000-107FFF): engine code, opt8_widths, relocated OAM lists, pointer tables, tile-strings
+#   $21 (108000-10FFFF): relocated LZ block 053583 (plaza / cats / options + redrawn BG1 graphics)
+#   $22 (110000-117FFF): relocated LZ block 06BA4E (island map + stage plates + redrawn BG2 banner)
+#   $23 (118000-11FFFF): relocated LZ block 063B33 (result screens + redrawn BG1 headings/buttons/password sign)
+100000-11FFFF

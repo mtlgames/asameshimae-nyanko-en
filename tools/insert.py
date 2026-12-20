@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import extract  # noqa: E402
 import fonts  # noqa: E402
+import gfx_import  # noqa: E402
 import lz  # noqa: E402
 
 ASAR = ROOT / "tools" / "asar" / "asar.exe"
@@ -1113,7 +1114,6 @@ def build_patched_rom(
         + _u16_le(0x3C00 | HUD_MODE_CAPS[3]), "hud_mode:0FE000 screen map", orig, log)
     _install_quit_and_banners(fe800, ff000, texts)
 
-    put(rom, 0xFC000, bytes(fc000), "chr:0FC000", orig, log)
     put(rom, 0xFF400, bytes(ff400), "chr:0FF400", orig, log)
     put(rom, 0xFE800, bytes(fe800), "chr:0FE800", orig, log)
     put(rom, 0xFF000, bytes(ff000), "chr:0FF000", orig, log)
@@ -1129,23 +1129,46 @@ def build_patched_rom(
             off = int(e["file_off"], 16)
             put(rom, off, _write_battle_bubble_tilemap(e, texts[e["id"]]), f"battle:{e['id']}", orig, log)
 
-    # 4. Plaza / Cats / Options LZ block 053583 -> bank $21:8000 (file 108000) + bank $20 OAM/tstr
+    # 4. Decompress LZ blocks 053583 (plaza/options), 06BA4E (island map), 063B33 (result screens)
     blk_plaza_raw, _ = lz.decompress(orig, 0x053583)
     blk_plaza = bytearray(blk_plaza_raw)
     _patch_plaza_options_block_and_bank20(rom, orig, log, blk_plaza, docs["oam_lists.json"]["entries"], texts)
+
+    blk_map_raw, _ = lz.decompress(orig, 0x06BA4E)
+    blk_map = bytearray(blk_map_raw)
+    _patch_stage_plates(blk_map, docs["stage_plates.json"]["entries"], texts)
+
+    blk_res_raw, _ = lz.decompress(orig, 0x063B33)
+    blk_res = bytearray(blk_res_raw)
+
+    # 5. Re-import all 21 English graphics redraws (Phase 7; skipped in Phase 5 --marker build)
+    gfx_count = 0
+    if not marker:
+        gfx_count = gfx_import.apply_all_graphics(
+            rom, orig, log, put, fc000,
+            blk_plaza, blk_plaza_raw,
+            blk_map, blk_map_raw,
+            blk_res, blk_res_raw,
+            docs["graphics_text.json"]["entries"],
+        )
+
+    put(rom, 0xFC000, bytes(fc000), "chr:0FC000", orig, log)
+
+    # 6. Recompress edited LZ blocks into banks $21, $22, $23
     blk_plaza_lz = lz.compress(bytes(blk_plaza), planar=False)
     if len(blk_plaza_lz) > 0x8000:
         raise ValueError(f"053583 recompressed > 32 KB bank ($21): {len(blk_plaza_lz)}")
     put(rom, 0x108000, blk_plaza_lz, "lz:053583@bank21", orig, log)
 
-    # 5. Island map LZ block 06BA4E -> bank $22:8000 (file 110000)
-    blk_map_raw, _ = lz.decompress(orig, 0x06BA4E)
-    blk_map = bytearray(blk_map_raw)
-    _patch_stage_plates(blk_map, docs["stage_plates.json"]["entries"], texts)
     blk_map_lz = lz.compress(bytes(blk_map), planar=False)
     if len(blk_map_lz) > 0x8000:
         raise ValueError(f"06BA4E recompressed > 32 KB bank ($22): {len(blk_map_lz)}")
     put(rom, 0x110000, blk_map_lz, "lz:06BA4E@bank22", orig, log)
+
+    blk_res_lz = lz.compress(bytes(blk_res), planar=False)
+    if len(blk_res_lz) > 0x8000:
+        raise ValueError(f"063B33 recompressed > 32 KB bank ($23): {len(blk_res_lz)}")
+    put(rom, 0x118000, blk_res_lz, "lz:063B33@bank23", orig, log)
 
     # Delete stale ROM first before writing (platform-snes.md)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1155,4 +1178,4 @@ def build_patched_rom(
     if writes_path is not None:
         writes_path.parent.mkdir(parents=True, exist_ok=True)
         writes_path.write_text("\n".join(log) + "\n", encoding="utf-8", newline="\n")
-    return bytes(rom), len(texts)
+    return bytes(rom), len(texts) + gfx_count

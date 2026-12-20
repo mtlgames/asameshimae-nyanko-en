@@ -205,7 +205,7 @@ L.on_frame(function(n)
   if SCENE_FLAG then
     local v = peek(SCENE_FLAG)
     if SCENE_FLAG == 0x7E00AD then
-      if v == 0x21 then v = 0x0A elseif v == 0x22 then v = 0x0D end
+      if v == 0x21 then v = 0x0A elseif v == 0x22 then v = 0x0D elseif v == 0x23 then v = 0x0C end
     end
     local ok = v == SCENE_VAL
     if ok ~= last then

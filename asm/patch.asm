@@ -27,6 +27,12 @@ org $00923A
     lda #$80 : pha
     lda #$00 : pha
 
+; 00:9521: result screens block 063B33 (orig $0C:BB33 -> $23:8000)
+org $009521
+    lda #$23 : pha
+    lda #$80 : pha
+    lda #$00 : pha
+
 ; ---- Bank $20 addresses for relocated OAM lists & pointer tables ----
 !BANK_OAM       = $20
 !TBL_BREED      = $208100   ; 4 x u16 (replaces 0F:BE14)

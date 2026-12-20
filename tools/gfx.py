@@ -23,7 +23,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "tools"))
 import fonts  # noqa: E402
-import gfxsrc  # noqa: E402
 
 ROWS = ROOT / "gfx" / "rows.tsv"
 OUT, ORIG = ROOT / "gfx" / "out", ROOT / "gfx" / "orig"
@@ -66,6 +65,7 @@ def english():
 def region(r):
     """(index grid, palette grid, colour fn) for the row's rect, from the dump, or for dump
     rom:OFFSET:PALDUMP:SUBPAL from 4bpp ROM tiles in 16-column sprite-sheet order (layer is ignored)."""
+    import gfxsrc
     if r["dump"].startswith("rom:"):
         _, off, paldump, sub = r["dump"].split(":")
         rom = (ROOT / "rom" / "Asameshimae Nyanko (Japan).sfc").read_bytes()
@@ -131,9 +131,8 @@ def text_mask(text, r):
         full[by + y][bx: bx + bw] = row
     return full
 
-def redraw(r, text):
+def redraw_grid(r, text, idx, orig_pal, col=None, pal_map=None):
     from collections import Counter
-    idx, orig_pal, col = region(r)
     m = text_mask(text, r)
     h, w = r["h"], r["w"]
     bx, by, bw, bh = r["box"] or (0, 0, w, h)
@@ -180,6 +179,10 @@ def redraw(r, text):
     def match(i, p):
         if p == p0 or i is None:
             return i
+        if pal_map is not None and (p, i) in pal_map:
+            return pal_map[(p, i)]
+        if col is None:
+            raise ValueError(f"{r['id']}: missing pal_map for palette {p} index {i}")
         want = col(i, p0)
         return min(range(1, bpp_n), key=lambda j: sum((a - b) ** 2 for a, b in zip(col(j, p), want)))
 
@@ -195,7 +198,13 @@ def redraw(r, text):
     return out, pal, col, idx, orig_pal
 
 
+def redraw(r, text):
+    idx, orig_pal, col = region(r)
+    return redraw_grid(r, text, idx, orig_pal, col=col)
+
+
 def png(path, grid, pal, col, zoom=1):
+    import gfxsrc
     gfxsrc._png(path, [[col(v, pal[y][x]) for x, v in enumerate(row)] for y, row in enumerate(grid)], zoom)
 
 

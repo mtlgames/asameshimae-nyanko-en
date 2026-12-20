@@ -83,4 +83,9 @@ outside it. Kept Japanese: G1 title logo (D5, `script/keep_jp.txt`). Already Lat
 The PPU dumps `gfx/rows.tsv` reads (`work/gfxsrc/<scene>`) come from the original ROM and the phase-2 states:
 `emu.py "rom/Asameshimae Nyanko (Japan).sfc" --out work/gfxsrc/<scene> --state-in work/states/<scene>.mss --frames 4
 --script <skill>/scripts/lua/probes/ppudump.lua` for title, plaza, options, map_s1, roulette, match_s1, win_next,
-win_special, lose_retry. `tools/gfxsrc.py DUMP LAYER X Y W H --grid` prints the tile/palette grid under a rect (phase 7 import).
+win_special, lose_retry. `tools/gfxsrc.py DUMP LAYER X Y W H --grid` prints the tile/palette grid under a rect.
+
+Phase 7 (`tools/gfx_import.py`, called by `tools/insert.py` during `build.py`) re-imports all 21 rows directly from
+the original ROM and decompressed LZ blocks (`053583` -> `$21:8000`, `06BA4E` -> `$22:8000`, `063B33` -> `$23:8000`,
+relocated at `$00:9521`), with no build-time dependency on `work/gfxsrc/`; `tests/test_phase7.py` checks bit-for-bit
+equivalence against `tools/gfx.py` and enforces `docs/re/allowed_ranges.txt` via `tools/romdiff.py`.
