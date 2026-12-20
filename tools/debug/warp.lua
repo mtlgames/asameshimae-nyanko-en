@@ -68,7 +68,7 @@ local SCENES = {
   lose_2p = with(PLAY2, { points = LOSE }),
   draw_2p = with(PLAY2, { points = DRAW }),
   roulette = { route = MATCH .. ";200 -" },
-  battle = { route = MATCH .. ";" .. rep("4 a;16 -", 40) },
+  battle = { route = ROULETTE .. ";4 a;150 -;500 -", start_battle = true },
   pause = { route = ROULETTE .. ";4 a;150 -;4 start;60 -" },
   quit_prompt = { route = ROULETTE .. ";4 a;150 -;4 select;60 -" },  -- ゲームをやめる? はい いいえ
   item_use = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x00 } } }, open_item = true },
@@ -78,6 +78,7 @@ local SCENES = {
   lose = with(PLAY, { points = LOSE }),
   draw = with(PLAY, { points = DRAW }),
   win_next = with(PLAY, { points = WIN, after = "120 -;4 a;300 -" }),        -- つぎもガンバレ + password
+  win_special = with(PLAY, { pokes = { NOBATTLE, { AT_STAGE, stage_pokes(8) } }, points = WIN, after = "120 -;4 a;300 -" }), -- スペシャル ステージ! + password
   lose_retry = with(PLAY, { points = LOSE, after = "120 -;4 a;300 -" }),     -- もういっかいチャレンジする?
   lose_quit = with(PLAY, { points = LOSE, after = "120 -;4 a;300 -;4 right;30 -;4 a;300 -" }),
   ending = with(PLAY, { pokes = { NOBATTLE, { AT_STAGE, stage_pokes(9) } }, points = WIN, after = "120 -;4 a;300 -" }),
@@ -154,8 +155,17 @@ local function draw_topbox_pickup(item_idx)
 end
 local last, k = nil, 0
 local item_sent = false
+local battle_sent = false
 local KEYS = { "a", "x", "a", "y", "a", "b" }  -- A for dialogs and moves; X/Y/B in case a battle comes up
 L.on_frame(function(n)
+  if scene and scene.start_battle and not battle_sent and n >= 2600 then
+    battle_sent = true
+    poke(0x7E0087, 0x24)
+    poke(0x7E0074, (peek(0x7E0074) & 0x9F) | 0x20)
+    poke(0x7E065E, 0x00)
+    poke(0x7E0076, peek(0x7E0076) | 0x01)
+    L.log("WARP battle poke frame " .. n)
+  end
   if scene and scene.open_item and n >= 2100 then
     if not item_sent then
       poke(0x7E066B, 0x3F)

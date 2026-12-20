@@ -10,11 +10,12 @@ gfx_09_opt_btn_return	work/gfxsrc/options	0	136	96	96	24	e7/8	7	-	8	8x16	center
 gfx_10_map_banner	work/gfxsrc/map_s1	1	64	24	128	16	e9/10	10	-	9	8x16	center
 gfx_11_hud_first_move	work/gfxsrc/roulette	2	112	80	64	16	e1/3	3	-	-	tall	center
 gfx_12_hud_blue	work/gfxsrc/match_s1	1	24	152	24	24	eh4/7/8/9/12/14@0,0,24,17	12	8	-	tall	center
-gfx_13_hud_red	work/gfxsrc/match_s1	1	208	152	24	16	eh4/7/8/9/10/11/12/13/14	1	8	-	tall	center
+gfx_13_hud_red	work/gfxsrc/match_s1	1	208	152	24	24	eh4/7/8/9/10/11/12/13/14@0,0,24,17;eh3@3,16,8,1	12	11	-	tall	center
 gfx_17_cat_out_sign	rom:81400:work/gfxsrc/match_s1:12	0	4	24	24	16	e7/12	7	-	12	tiny	center
 gfx_17b_cat_out_sign_turned	rom:86800:work/gfxsrc/match_s1:12	0	8	0	24	32	eh7/12@4,6,10,19	7	-	12	tiny	rot90
 gfx_17c_cat_out_sign_flipped	rom:86800:work/gfxsrc/match_s1:12	0	40	8	16	16	eh7/12@2,6,13,5	7	-	-	squat	rot180
 gfx_18_win_next_heading	work/gfxsrc/win_next	0	48	32	168	40	0	15	-	14	8x16	center
+gfx_18b_win_special_heading	work/gfxsrc/win_special	0	16	24	216	48	0	15	-	14	8x16	center
 gfx_19_password_heading	work/gfxsrc/win_next	0	72	88	80	24	e10/12/13/15@6,5,72,16	12	-	-	8x16	center
 gfx_20_lose_retry_heading	work/gfxsrc/lose_retry	0	16	24	240	48	0	15	-	14	8x16	center
 gfx_21_lose_btn_retry	work/gfxsrc/lose_retry	0	24	88	88	24	e7	7	-	-	8x16	center

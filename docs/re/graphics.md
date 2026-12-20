@@ -72,7 +72,9 @@ they hold original art): G2 `gfx_02`, G4 graffiti `gfx_03`, G7 `gfx_04`, G8 `gfx
 `gfx_11`, G15 labels `gfx_12`/`gfx_13` (BG2 tiles `1D4..`/`1ED..`, not BG3), G19 `gfx_17` (OBJ sheet `081400`, four
 copies) plus its two tumbling frames in sheet rows 52-55 (`086800`, cols 0-7, byte-identical in all four copies):
 `gfx_17b` turned a quarter left (x 8-31), `gfx_17c` small and upside down (x 40-55, 5 px `squat` font), G20/G21
-`gfx_18`-`gfx_22`. A row's `@X,Y,W,H` box (`tools/gfx.py`) limits erase and lettering to the text inside the
+`gfx_18`, `gfx_18b` (`block:063B33+8000`, Special Stage unlock when `$1143=$FF`), `gfx_19`-`gfx_22`. Full-clear
+headings (`gfx_18`, `gfx_18b`, `gfx_20`) render in uniform palette 5 (cyan ink 15, lavender shadow 14); Phase 7 must
+write palette 5 onto their rewritten BG1 tilemap cells in `063B33`. A row's `@X,Y,W,H` box (`tools/gfx.py`) limits erase and lettering to the text inside the
 tile-aligned rect, so bevels, sign edges and plank grooves stay; `tests/test_gfx.py` floods each row's lettering
 indices from its box on the original (pad 8) and fails if a stroke leaves the box or the redraw changes a pixel
 outside it. Kept Japanese: G1 title logo (D5, `script/keep_jp.txt`). Already Latin: G22-G24
@@ -81,4 +83,4 @@ outside it. Kept Japanese: G1 title logo (D5, `script/keep_jp.txt`). Already Lat
 The PPU dumps `gfx/rows.tsv` reads (`work/gfxsrc/<scene>`) come from the original ROM and the phase-2 states:
 `emu.py "rom/Asameshimae Nyanko (Japan).sfc" --out work/gfxsrc/<scene> --state-in work/states/<scene>.mss --frames 4
 --script <skill>/scripts/lua/probes/ppudump.lua` for title, plaza, options, map_s1, roulette, match_s1, win_next,
-lose_retry. `tools/gfxsrc.py DUMP LAYER X Y W H --grid` prints the tile/palette grid under a rect (phase 7 import).
+win_special, lose_retry. `tools/gfxsrc.py DUMP LAYER X Y W H --grid` prints the tile/palette grid under a rect (phase 7 import).

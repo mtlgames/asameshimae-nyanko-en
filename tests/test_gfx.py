@@ -74,6 +74,8 @@ def test_redraw_covers_the_japanese(rid):
              max(0, Y0 - min(y for _, y in seen)), max(0, max(y for _, y in seen) - (Y0 + bh - 1))) if seen else (0,) * 4
     allowed = SPILL_WAIVED.get(rid, ((0,) * 4,))[0]
     assert spill == allowed, f"{rid}: Japanese (or art in its colours) runs past the box by l/r/t/b {spill}"
-    out, _, _, orig = gfx.redraw(r, gfx.english()[rid])
+    out, pal, _, orig, _ = gfx.redraw(r, gfx.english()[rid])
+    if r["clear"] is not None:
+        assert len({p for row in pal for p in row}) == 1, f"{rid}: full-clear overlay must use one uniform palette"
     moved = rectcover.outside(orig, out, [(bx - 1, by - 1, bw + 2, bh + 2)])  # 1 px for the outline/shadow
     assert not moved, f"{rid}: redraw changes {len(moved)} px outside its box, first {moved[:3]}"

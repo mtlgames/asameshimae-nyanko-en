@@ -11,7 +11,7 @@ gfx_map_banner	px	136	work/qa/shots/map_s1.png	136x24 px scroll banner interior 
 gfx_match_hud	px	64	work/qa/shots/match_s1.png	BG3 2bpp HUD fixed labels: first-move heading 64x16 px, left/right side 32x16 px; TIME/POINT/ITEM already English
 gfx_opt_btn	px	104	work/qa/shots/options.png	5 options buttons on BG1 (053583), each 104x16 px interior
 gfx_opt_heading	px	208	work/qa/shots/options.png	Options top heading on BG1 (053583), 208x24 px
-gfx_password_heading	px	96	work/qa/shots/win_next.png	Password wooden sign heading on BG2 (063B33), 96x16 px
+gfx_password_heading	px	96	work/qa/shots/win_next.png	Password wooden sign heading on BG1 (063B33+7800 and +8000), 96x16 px
 gfx_plaza_bg	px	48	work/qa/shots/plaza.png	Plaza BG2 fence graffiti (053583 +2800), ~48x32 px
 gfx_result_btn	px	80	work/qa/shots/lose_retry.png	Lose-screen Retry/Quit buttons on BG1 (063B33), each 80x16 px interior
 gfx_result_heading	px	208	work/qa/shots/win_next.png	Win/lose result headings on BG1 (063B33), 208x48 px (1-2 lines)

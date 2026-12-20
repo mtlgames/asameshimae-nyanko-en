@@ -203,14 +203,24 @@
    "notes": "G20: 1P win screen heading on BG1 (LZ 063B33)"
   },
   {
+   "id": "gfx_18b_win_special_heading",
+   "addr": "block:063B33+8000",
+   "file_off": "block:063B33+8000",
+   "format": "graphics",
+   "box": "gfx_result_heading",
+   "jp": "スペシャル ステージ!\\nパスワードを入力しよう",
+   "en": "Special Stage!\\nEnter the Password!",
+   "notes": "G20: 1P win screen heading when all 8 stages cleared ($1143=$FF) on BG1 (LZ 063B33+8000)"
+  },
+  {
    "id": "gfx_19_password_heading",
-   "addr": "block:063B33+6800",
-   "file_off": "block:063B33+6800",
+   "addr": "block:063B33+7800",
+   "file_off": "block:063B33+7800",
    "format": "graphics",
    "box": "gfx_password_heading",
    "jp": "パスワード だよ!!",
    "en": "Password!!",
-   "notes": "G20: Password wooden sign heading on BG2 (LZ 063B33)"
+   "notes": "G20: Password wooden sign heading on BG1 (LZ 063B33+7800 and +8000)"
   },
   {
    "id": "gfx_20_lose_retry_heading",

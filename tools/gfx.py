@@ -37,12 +37,23 @@ def rows():
         c = line.split("\t")
         assert len(c) == 13, f"gfx/rows.tsv: {len(c)} columns in {line!r}"
         idx = lambda v: None if v == "-" else int(v)  # noqa: E731
-        clear, _, box = c[7].partition("@")
+        parts = c[7].split(";")
+        clear, _, box = parts[0].partition("@")
         hfill = clear.startswith("eh")
         erase = [int(v) for v in clear[1 + hfill:].split("/")] if clear.startswith("e") else None
+        extra_erases = []
+        for ep in parts[1:]:
+            ec, _, ebox = ep.partition("@")
+            eh = ec.startswith("eh")
+            extra_erases.append((
+                [int(v) for v in ec[1 + eh:].split("/")],
+                eh,
+                tuple(int(v) for v in ebox.split(",")) if ebox else None,
+            ))
         out[c[0]] = dict(id=c[0], dump=c[1], layer=int(c[2]), x=int(c[3]), y=int(c[4]), w=int(c[5]),
                          h=int(c[6]), clear=None if erase else idx(clear), erase=erase, hfill=hfill,
-                         box=tuple(int(v) for v in box.split(",")) if box else None, ink=int(c[8]),
+                         box=tuple(int(v) for v in box.split(",")) if box else None,
+                         extra_erases=extra_erases, ink=int(c[8]),
                          outline=idx(c[9]), shadow=idx(c[10]), font=c[11], align=c[12])
     return out
 
@@ -121,36 +132,49 @@ def text_mask(text, r):
     return full
 
 def redraw(r, text):
-    idx, pal, col = region(r)
+    from collections import Counter
+    idx, orig_pal, col = region(r)
     m = text_mask(text, r)
     h, w = r["h"], r["w"]
     bx, by, bw, bh = r["box"] or (0, 0, w, h)
-    out = [row[:] for row in idx] if r["clear"] is None else [[r["clear"]] * w for _ in range(h)]
-    if r["erase"]:  # inpaint the old lettering: nearest kept pixel above in the same palette (keeps vertical
-        # texture such as wood grain or a panel edge), else that palette's commonest kept index in the rect;
-        # hfill: nearest kept pixel left or right in the same row first (horizontal bands: sky, a bar, ground)
-        from collections import Counter
+    # Full-clear overlays (e.g. win/lose headings on BG1) use one uniform palette across the entire rect:
+    # the commonest palette among non-clear (original lettering) pixels, so centered English landing on
+    # formerly-empty cells doesn't inherit a wrong cell palette (Phase 7 writes this palette to the tilemap).
+    if r["clear"] is not None:
+        non_clear = Counter(orig_pal[y][x] for y in range(h) for x in range(w) if idx[y][x] != r["clear"])
+        p0 = (non_clear or Counter(p for row in orig_pal for p in row)).most_common(1)[0][0]
+        pal = [[p0] * w for _ in range(h)]
+        out = [[r["clear"]] * w for _ in range(h)]
+    else:
+        pal = [row[:] for row in orig_pal]
+        out = [row[:] for row in idx]
+        p0 = Counter(p for row in pal for p in row).most_common(1)[0][0]
+
+    def apply_erase(grid, er_indices, hfill, er_box):
+        ex, ey, ew, eh = er_box or (0, 0, w, h)
         common = {}
-        kept = lambda y, x: pal[y][x] == p and idx[y][x] not in r["erase"]  # noqa: E731
         for y in range(h):
             for x in range(w):
-                if idx[y][x] not in r["erase"]:
-                    common.setdefault(pal[y][x], Counter())[idx[y][x]] += 1
-        for y in range(by, by + bh):
-            for x in range(bx, bx + bw):
-                if idx[y][x] in r["erase"]:
+                if grid[y][x] not in er_indices:
+                    common.setdefault(pal[y][x], Counter())[grid[y][x]] += 1
+        src = [row[:] for row in grid]
+        for y in range(ey, ey + eh):
+            for x in range(ex, ex + ew):
+                if src[y][x] in er_indices:
                     p = pal[y][x]
-                    side = next((idx[y][xx] for d in range(1, w) for xx in (x - d, x + d)
-                                 if 0 <= xx < w and kept(y, xx)), None) if r["hfill"] else None
-                    up = next((idx[yy][x] for yy in range(y - 1, -1, -1) if kept(yy, x)), None)
-                    out[y][x] = next((v for v in (side, up) if v is not None),
-                                     common.get(p, Counter({0: 1})).most_common(1)[0][0])
+                    kept = lambda yy, xx: pal[yy][xx] == p and src[yy][xx] not in er_indices  # noqa: E731
+                    side = next((src[y][xx] for d in range(1, w) for xx in (x - d, x + d)
+                                 if 0 <= xx < w and kept(y, xx)), None) if hfill else None
+                    up = next((src[yy][x] for yy in range(y - 1, -1, -1) if kept(yy, x)), None)
+                    grid[y][x] = next((v for v in (side, up) if v is not None),
+                                      common.get(p, Counter({0: 1})).most_common(1)[0][0])
+
+    if r["erase"]:
+        apply_erase(out, r["erase"], r["hfill"], r["box"])
+    for er_indices, eh, ebox in r.get("extra_erases", ()):
+        apply_erase(out, er_indices, eh, ebox)
     near = lambda y, x, d: any(0 <= y + dy < h and 0 <= x + dx < w and m[y + dy][x + dx] for dy, dx in d)  # noqa: E731
     ring = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
-    # ink/outline/shadow are indices in the rect's commonest palette; cells in another palette (a label across
-    # two backgrounds) get the index of the nearest colour in their own palette
-    from collections import Counter
-    p0 = Counter(p for row in pal for p in row).most_common(1)[0][0]
     bpp_n = 4 if r["layer"] == 2 and not r["dump"].startswith("rom:") else 16  # mode 1: BG3 is 2bpp
 
     def match(i, p):
@@ -168,7 +192,7 @@ def redraw(r, text):
                 out[y][x] = match(r["shadow"], p)
             elif r["outline"] is not None and near(y, x, ring):
                 out[y][x] = match(r["outline"], p)
-    return out, pal, col, idx
+    return out, pal, col, idx, orig_pal
 
 
 def png(path, grid, pal, col, zoom=1):
@@ -195,9 +219,9 @@ def main(argv=None):
             print(f"{rid}: no English yet")
             bad = 1
             continue
-        out, pal, col, idx = redraw(r, text)
+        out, pal, col, idx, orig_pal = redraw(r, text)
         png(OUT / f"{rid}.png", out, pal, col, a.zoom)
-        png(ORIG / f"{rid}.png", idx, pal, col, a.zoom)
+        png(ORIG / f"{rid}.png", idx, orig_pal, col, a.zoom)
         print(f"{rid}: {text!r} -> gfx/out/{rid}.png ({r['w']}x{r['h']})")
     return bad
 
