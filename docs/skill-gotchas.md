@@ -10,3 +10,5 @@ One line each: the reference file it belongs in, then the fact.
 - emulator-qa.md §Debug tool: a ramdump probe in a reused `--out` dir leaves older, later-frame dumps behind; picking "the last dump" then reads a stale run. Clear the dir first.
 - emulator-qa.md §Debug tool: for tilemap-only "text" a string viewer can copy the message's tilemap rows into the game's BG map shadow and set the game's DMA flag each frame, never touching the message id the game logic reads (here id 2 started a battle).
 - pipeline.md §Recon: a brute-force LZ scan must reject output overruns early, or false candidates with huge match lengths make the scan take tens of minutes.
+- platform-snes.md §Engine patching: proportional 8x8 OAM glyphs that use a non-zero background index for a highlight bar (e.g. index 3 = dark-blue normal, yellow selected) clip adjacent sprites on SNES because only index 0 is sprite-transparent; fill columns `>= advance` with index 0.
+- platform-snes.md §Assemblers: Asar 1.91 deprecates `math pri on` and `warnpc` (use `asar 1.90` and `assert pc() <= $xxxxxx`) and requires a non-local parent label before `.local:` labels.

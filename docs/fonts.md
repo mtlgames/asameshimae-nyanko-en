@@ -5,5 +5,4 @@ per file; a font with no known licence doesn't go into a release.
 
 | File | Source (URL, version) | Licence | Redistributable in a patch | Used for | Changes made |
 |---|---|---|---|---|---|
-| <fonts/vwf_8px.png> | <drawn for this project> | <MIT, same as repo> | yes | <dialogue VWF> | <-> |
-| <fonts/Title.ttf> | <url, v1.2> | <OFL 1.1> | <yes, as rendered glyphs> | <typeset.py title cards> | <-> |
+| `tools/fonts.py` (`FONT_8X8`, `FONT_8X16`, `FONT_TINY`) | Drawn for this project (custom 95-glyph printable ASCII 8x8, 8x16 & narrow 4x7 SNES bitmap fonts) | MIT (same as repo) | yes | BG3 2bpp match/battle/map tilemaps, Options 4bpp OAM 8x8 & 8x16 text, Plaza/Cats 4bpp pre-rendered 16x16 OAM strips, narrow item names & cat breeds, stage plates | - |

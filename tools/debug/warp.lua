@@ -54,6 +54,11 @@ local SCENES = {
   password = { route = START .. ";4 down;30 -;4 a;300 -" },
   options = { route = OPTIONS },
   options_edit = { route = OPTIONS .. ";4 a;120 -" },
+  options_com_desc = { route = OPTIONS .. ";4 down;60 -" },
+  options_com = { route = OPTIONS .. ";4 down;30 -;4 a;120 -" },
+  options_rules_desc = { route = OPTIONS .. ";4 right;60 -" },
+  options_rules = { route = OPTIONS .. ";4 right;30 -;4 a;120 -" },
+  options_solo = { route = OPTIONS .. ";4 right;30 -;4 down;30 -;4 a;120 -" },
   options_return = { route = OPTIONS .. ";4 right;60 -;4 down;60 -;4 down;60 -" },
   cats = { route = CATS },
   cats_2p = { route = CATS2 },
@@ -66,6 +71,8 @@ local SCENES = {
   battle = { route = MATCH .. ";" .. rep("4 a;16 -", 40) },
   pause = { route = ROULETTE .. ";4 a;150 -;4 start;60 -" },
   quit_prompt = { route = ROULETTE .. ";4 a;150 -;4 select;60 -" },  -- ゲームをやめる? はい いいえ
+  item_use = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x00 } } }, open_item = true },
+  item_pickup = { route = MATCH .. ";200 -", pokes = { { 900, { [0x7E1146] = 0x00 } } }, open_item = true, pickup_item = 1 },
   msgview = { route = ROULETTE, msg = "cycle" },  -- the roulette's Ⓐだよ!! box waits for A: a stable box
   win = with(PLAY, { points = WIN }),
   lose = with(PLAY, { points = LOSE }),
@@ -128,9 +135,41 @@ if scene and scene.p2 then
   -- $0633 (pad 1 $0631, read from $4218,x at $00:83E1) as it is written
   L.on_write(0x7E0633, 0x7E0634, function(a) return peek(a == 0x7E0633 and 0x4218 or 0x4219) end)
 end
+local function draw_topbox_pickup(item_idx)
+  -- Copy topbox_01 (01:8558) into $0818+$52 (4x14 words) and item_name[item_idx-1] (01:8AD8 + 16*(i-1)) into $0818+$60 (2x4 words)
+  local ptr = 0x018558
+  for row = 0, 3 do
+    for i = 0, 0x1B do poke(0x7E0818 + 0x52 + row * 0x40 + i, peek(ptr + row * 0x1C + i)) end
+  end
+  local iptr = 0x018AD8 + (item_idx - 1) * 0x10
+  for row = 0, 1 do
+    for i = 0, 7 do poke(0x7E0818 + 0x60 + row * 0x40 + i, peek(iptr + row * 8 + i)) end
+  end
+  -- Clear the description icon at $0BEC/$0C2C and draw the pickup icon at $0B74/$0BB4 ($9B59[item_idx-1])
+  local t = peek(0x009B59 + (item_idx - 1) * 2) | (peek(0x009B5A + (item_idx - 1) * 2) << 8)
+  local function poke16(a, v) poke(a, v & 0xFF); poke(a + 1, (v >> 8) & 0xFF) end
+  poke16(0x7E0BEC, 0x2000); poke16(0x7E0BEE, 0x2000); poke16(0x7E0C2C, 0x2000); poke16(0x7E0C2E, 0x2000)
+  poke16(0x7E0B74, t); poke16(0x7E0B76, t + 1); poke16(0x7E0BB4, t + 16); poke16(0x7E0BB6, t + 17)
+  poke(0x7E0075, peek(0x7E0075) | 0x08)
+end
 local last, k = nil, 0
+local item_sent = false
 local KEYS = { "a", "x", "a", "y", "a", "b" }  -- A for dialogs and moves; X/Y/B in case a battle comes up
 L.on_frame(function(n)
+  if scene and scene.open_item and n >= 2100 then
+    if not item_sent then
+      poke(0x7E066B, 0x3F)
+      poke(0x7E066D, 0x3F)
+      if (peek(0x7E0076) & 0x20) ~= 0 then
+        item_sent = true
+        L.log("ITEM_OPEN frame " .. n)
+      elseif L.route_done() then
+        queue("4 x;20 -")
+      end
+    elseif scene.pickup_item then
+      draw_topbox_pickup(ITEM_ID or scene.pickup_item)
+    end
+  end
   if scene and scene.msg == "cycle" and L.route_done() then
     msg_at = msg_at or n
     local id = (n - msg_at) // (MSG_EVERY or 60) + 1
@@ -154,7 +193,11 @@ L.on_frame(function(n)
     end
   end
   if SCENE_FLAG then
-    local ok = peek(SCENE_FLAG) == SCENE_VAL
+    local v = peek(SCENE_FLAG)
+    if SCENE_FLAG == 0x7E00AD then
+      if v == 0x21 then v = 0x0A elseif v == 0x22 then v = 0x0D end
+    end
+    local ok = v == SCENE_VAL
     if ok ~= last then
       L.log((ok and "SCENE_OK " or "SCENE_FAIL ") .. (SCENE or "-") .. " frame " .. n)
       last = ok

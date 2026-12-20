@@ -1,0 +1,36 @@
+# Measured box limits for Asameshimae Nyanko (SNES), Phase 5 width gate.
+# Columns: group<TAB>wrap<TAB>line_max<TAB>shot<TAB>note
+# All text groups are pixel- or icon-layout-checked by tools/batches.py (using tools/fonts.py widths);
+# wrap=px delegates exact per-entry width/row checks to batches.py while boxes.py enforces every group's row and shot.
+battle_bubble	px	64	work/qa/shots/battle.png	8x4 BG3 2bpp 8x8 ASCII (64x32 px): 8 cols x 4 lines normal, 8x2 below X/Y/B, 6x2 beside cat icon
+battle_menu	px	54	work/qa/shots/battle.png	56x40 px packed 5-row BG3 2bpp canvas, 3 lines (LISTS), proportional 8x8 <= 54 px/move
+gfx_cat_prop	px	16	work/qa/shots/match_s1.png	16x16 px OBJ sign prop on cat sprite (4 copies: 080000/088000/090000/098000)
+gfx_copyright	px	224	work/qa/shots/credits_end.png	Copyright lines (already English/Latin)
+gfx_logos	px	224	work/qa/shots/title.png	ZAMUSE / J-FORCE logos (already English/Latin)
+gfx_map_banner	px	136	work/qa/shots/map_s1.png	136x24 px scroll banner interior between paw icons on BG1 (06BA4E)
+gfx_match_hud	px	64	work/qa/shots/match_s1.png	BG3 2bpp HUD fixed labels: first-move heading 64x16 px, left/right side 32x16 px; TIME/POINT/ITEM already English
+gfx_opt_btn	px	104	work/qa/shots/options.png	5 options buttons on BG1 (053583), each 104x16 px interior
+gfx_opt_heading	px	208	work/qa/shots/options.png	Options top heading on BG1 (053583), 208x24 px
+gfx_password_heading	px	96	work/qa/shots/win_next.png	Password wooden sign heading on BG2 (063B33), 96x16 px
+gfx_plaza_bg	px	48	work/qa/shots/plaza.png	Plaza BG2 fence graffiti (053583 +2800), ~48x32 px
+gfx_result_btn	px	80	work/qa/shots/lose_retry.png	Lose-screen Retry/Quit buttons on BG1 (063B33), each 80x16 px interior
+gfx_result_heading	px	208	work/qa/shots/win_next.png	Win/lose result headings on BG1 (063B33), 208x48 px (1-2 lines)
+gfx_title	px	208	work/qa/shots/title.png	Title logo (BG raw bank 09; keep/translate per D5)
+gfx_title_prompt	px	160	work/qa/shots/title.png	Title Press Start prompt (BG raw bank 09), 160x16 px
+hud_mode	px	28	work/qa/shots/match_s1.png	4x4 BG3 2bpp HUD mode plate (0FC000): 2 lines (LISTS), 32x24 big / 16x8 small (<= 28 px, 3-5 chars)
+hud_side	px	64	work/qa/shots/match_s1.png	8x2 BG3 2bpp roulette label (0FC000): 2 words <= 32 px each (64x16 px total, shared 2nd word)
+item_name	px	32	work/qa/shots/item_pickup.png	4x2 BG3 2bpp tilemap (0FC000 free pool): proportional FONT_TINY (3..5x7), 32x16 px (1-2 lines)
+oam_cat_breed	px	46	work/qa/shots/cats.png	16x16 4bpp OAM strip (053583+$3000): proportional FONT_TINY (3..5x7), 46x16 px (1-2 lines, x=104..152)
+oam_cats_heading	px	150	work/qa/shots/cats.png	16x16 4bpp OAM strip (053583+$3000): proportional 8x16, 150x16 px (1 line, x=52..204)
+oam_opt_desc	px	216	work/qa/shots/options_com_desc.png	Options 8x16 stacked OAM (053583+$7000, max 31 non-space chars / 63 sprites; 8x8 fallback): 2 lines, 216 px (x=20..236)
+oam_opt_label	px	208	work/qa/shots/options_rules.png	Options edit 8x16 stacked OAM (053583+$7000): COM 3 lines <= 76 px, Rules 3 lines <= 100 px, Solo 1 line <= 208 px
+oam_opt_sub	px	96	work/qa/shots/options_com_desc.png	Options preview 8x8 OAM (053583+$9000 nb1): 3 lines (LISTS), <= 96 px right-aligned to x=128
+oam_plaza_menu	px	126	work/qa/shots/plaza.png	16x16 4bpp OAM strip (053583+$3000): LISTS (3 lines main, 2 lines start), proportional 8x16 <= 126 px (x=72..200)
+oam_plaza_title	px	150	work/qa/shots/plaza.png	16x16 4bpp OAM strip (053583+$3000): proportional 8x16, 150x16 px (1 line, x=52..204)
+pause_box	px	64	work/qa/shots/pause.png	BG3 2bpp pause overlay (0FF000), already English PAUSE (64x16 px)
+prompt_box	px	96	work/qa/shots/torture_bg3.png	14x4 BG3 2bpp 8x8 ASCII (0FC000): 10x4 with rabbit (8x2 beside cat/A), 12x4 without rabbit (10x2 beside A)
+quit_box	px	96	work/qa/shots/quit_prompt.png	BG3 2bpp quit dialog (0FF000): question 96x16 px (8x16), Yes/No 32x16 px each (8x16)
+result_banner	px	112	work/qa/shots/win.png	BG3 2bpp set result banner (0FE800): banner_win 96x32 px beside cat icon, banner_draw 112x32 px
+stage_plate	px	80	work/qa/shots/map_s1.png	12x6 BG3 2bpp island map plate (06BA4E+$5400): 2 lines (LISTS), row 0 fixed 8x8 10 cols (80 px), row 1 prop 8x16 80 px
+tile_str_opt	px	42	work/qa/shots/options_com.png	Options 8x8 OAM tile-string (053583+$9000 nb1) with prop tile_str_adv: 1 line <= 42 px (36 px for Blue/Red, 42 px COM/Random)
+top_box	px	96	work/qa/shots/item_use.png	14x4 BG3 2bpp 8x8 ASCII (0FF400): 12x4 normal; item desc rows 0-1=12 cols, rows 2-3=10 cols (icon at cols 1-2); pickup prefix<=2 cols + 12x2

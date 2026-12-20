@@ -35,8 +35,8 @@
     {
       "phase": 5,
       "name": "Engine spike and marker build",
-      "check": "python -X utf8 \"$SKILL/scripts/boxes.py\" <args>",
-      "passes": false
+      "check": "python -X utf8 build.py --marker && python -X utf8 tools/export_boxes.py && python -X utf8 tools/skill.py boxes.py work/qa/text_boxes.tsv docs/boxes.tsv --root . && python -X utf8 tools/skill.py emu.py build/asameshimae_marker.sfc --out work/qa/marker_smoke --route tools/routes/boot.txt --smoke && python -X utf8 -m pytest -q tests/test_engine.py",
+      "passes": true
     },
     {
       "phase": 6,

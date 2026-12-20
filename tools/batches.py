@@ -40,7 +40,10 @@ STUB = 6  # a multi-line entry's last line shorter than this is an orphaned word
 JAPANESE = re.compile(r"[぀-ヿ一-鿿]")
 BLANK = " 　"
 
-# ---- ADAPTER: this game's text format ----
+# ---- ADAPTER: this game's text format (calibrated in Phase 5 from docs/boxes.tsv + tools/fonts.py) ----
+sys.path.insert(0, str(ROOT / "tools"))
+import fonts as _fonts  # noqa: E402
+
 TOKEN = re.compile(r"\{[^}\n]*\}|\[[^\]\n]*\]|[ⒶⓍⓎⒷ]")  # control codes and placeholders; must survive translation
 FREE = set()  # layout codes the English may place freely; line breaks use NEWLINE
 VARIABLE = r"\{(?:cat|item)[^}]*\}"  # runtime cat/item tokens
@@ -48,10 +51,34 @@ PRINTF = re.compile(r"%[-+ 0#]*\d*(?:\.\d+)?[cdiouxXeEfgGs]")  # sprintf'd text:
 HONORIFICS = {"さん": "-san", "くん": "-kun", "ちゃん": "-chan", "さま": "-sama", "せんせい": "-sensei"}
 NEWLINE = "\\n"  # how the script writes a line break inside en
 PADS = set()  # codes that draw a blank cell
-WIDTH_UNIT = "chars"  # measured per box in Phase 5
-LISTS = set()  # box groups whose line breaks separate records
+WIDTH_UNIT = "px"  # measured per box in Phase 5 (docs/boxes.tsv)
+LISTS = {"battle_menu", "hud_mode", "oam_plaza_menu", "oam_opt_sub", "stage_plate"}  # line breaks separate records
 COLUMNS = {"id": "id", "jp": "jp", "en": "en", "max": "max", "speaker": "speaker", "box": "box", "dup": "dup"}
 ENTRIES = "entries"
+
+_PROP_TINY_BOXES = {"item_name", "oam_cat_breed"}
+_PROP_8X8_BOXES = {"battle_menu", "oam_opt_sub", "tile_str_opt"}
+_PROP_8X16_BOXES = {
+    "hud_side", "hud_mode", "quit_box", "result_banner", "oam_plaza_title",
+    "oam_plaza_menu", "oam_cats_heading", "oam_opt_desc", "oam_opt_label",
+}
+_FIXED_TILE_BOXES = {"prompt_box", "top_box", "battle_bubble"}
+
+_GFX_PX_LIMITS = {
+    "gfx_title": (208, 1),
+    "gfx_title_prompt": (160, 1),
+    "gfx_plaza_bg": (48, 2),
+    "gfx_opt_heading": (208, 1),
+    "gfx_opt_btn": (104, 1),
+    "gfx_map_banner": (136, 1),
+    "gfx_match_hud": (64, 1),
+    "gfx_cat_prop": (16, 1),
+    "gfx_result_heading": (208, 2),
+    "gfx_password_heading": (96, 1),
+    "gfx_result_btn": (80, 1),
+    "gfx_copyright": (224, 1),
+    "gfx_logos": (224, 1),
+}
 
 _KEY = {}  # id(entry) -> (entry, its key): id, or file:id when the id repeats across script files; holding the
 # entry keeps its id from being reused by another dict
@@ -126,7 +153,65 @@ def entry_key(entry):
 
 
 def limit_label(entry):
-    return f"{entry['max']}" if entry.get("max") else ""
+    if entry.get("max"):
+        return f"{entry['max']}"
+    box = entry.get("box", "")
+    eid = entry.get("id", "")
+    jp = entry.get("jp", "")
+    if box == "prompt_box":
+        no_rab = eid in ("prompt_12_roulette_decide", "prompt_15_press_a_roulette")
+        has_icon = any(t in jp for t in ("{cat1}", "{cat2}", "Ⓐ"))
+        if has_icon:
+            return f"{10 if no_rab else 8}ch x 2 (beside icon)"
+        return f"{12 if no_rab else 10}ch x 4"
+    if box == "top_box":
+        if eid in ("topbox_01_got_item_p1", "topbox_02_got_item_p2"):
+            return "line0<=2ch prefix + lines1-2 12ch x 2"
+        if eid.startswith(("topbox_06", "topbox_07", "topbox_08", "topbox_09", "topbox_10", "topbox_11")):
+            return "rows0-1 12ch, rows2-3 10ch (icon)"
+        return "12ch x 4"
+    if box == "item_name":
+        return "32px x 2 (8x8)"
+    if box == "battle_bubble":
+        if "Ⓧ" in jp:
+            return "8ch x 2 (below X/Y/B)"
+        if "{cat1}" in jp or "{cat2}" in jp:
+            return "6ch x 2 (beside cat)"
+        return "8ch x 4"
+    if box == "battle_menu":
+        return "54px x 3 lines (8x8)"
+    if box == "hud_side":
+        return "2 words <= 32px each (8x16)"
+    if box == "hud_mode":
+        return "28px x 2 lines (3-5ch)"
+    if box == "quit_box":
+        return "line0 96px, Yes/No 32px ea (8x16)"
+    if box == "result_banner":
+        return ("96px" if eid == "banner_win" else "112px") + " (8x16)"
+    if box == "stage_plate":
+        return "row0 10ch (8x8), row1 80px (8x16)"
+    if box in ("oam_plaza_title", "oam_cats_heading"):
+        return "150px x 1 (8x16)"
+    if box == "oam_plaza_menu":
+        return "126px/line (8x16)"
+    if box == "oam_cat_breed":
+        return "46px x 2 (8x8)"
+    if box == "oam_opt_desc":
+        return "216px x 2 (8x16, <=31 non-sp)"
+    if box == "oam_opt_sub":
+        return "96px x 3 (8x8)"
+    if box == "oam_opt_label":
+        if eid == "oam_opt_edit_com":
+            return "76px x 3 (8x16)"
+        if eid == "oam_opt_edit_rules":
+            return "100px x 3 (8x16)"
+        return "208px x 1 (8x16)"
+    if box == "tile_str_opt":
+        return "42px x 1 (8x8; Blue/Red<=36px)"
+    if box in _GFX_PX_LIMITS:
+        px, ml = _GFX_PX_LIMITS[box]
+        return f"{px}px x {ml} (gfx)"
+    return ""
 
 
 def lines(en):
@@ -135,15 +220,174 @@ def lines(en):
 
 
 def width(line, entry):
-    """One line's width: replace with pixel widths from the measured font for VWF text (per entry["box"])."""
-    return len(line.encode()) if WIDTH_UNIT == "bytes" else len(line)
+    """One line's width: chars (tiles) for fixed-8x8 boxes, exact pixels from tools/fonts.py for proportional boxes."""
+    box = entry.get("box", "")
+    if box in _FIXED_TILE_BOXES:
+        return len(line)
+    if box in _PROP_TINY_BOXES:
+        return _fonts.measure_px(line, "tiny")
+    if box in _PROP_8X8_BOXES:
+        return _fonts.measure_px(line, "8x8")
+    if box in _PROP_8X16_BOXES or box == "stage_plate":
+        return _fonts.measure_px(line, "8x16")
+    return _fonts.measure_px(line, "8x8")
 
 
 def width_problems(entry, en):
-    """Over the box's real limit; add lines per page here when boxes have a page limit."""
-    if entry.get("max") and max(width(line, entry) for line in lines(en)) > entry["max"]:
-        return [f"over the {entry['max']} limit"]
-    return []
+    """Enforce exact Phase-5 measured pixel/tile budgets and line limits per box group."""
+    if entry.get("max"):
+        if max((width(ln, entry) for ln in lines(en)), default=0) > entry["max"]:
+            return [f"over the {entry['max']} limit"]
+        return []
+    box = entry.get("box", "")
+    eid = entry.get("id", "")
+    jp = entry.get("jp", "")
+    raw_lines = en.replace(NEWLINE, "\n").split("\n")
+    plain_lines = lines(en)
+    bad = []
+
+    if box == "prompt_box":
+        no_rab = eid in ("prompt_12_roulette_decide", "prompt_15_press_a_roulette")
+        has_icon = any(t in jp for t in ("{cat1}", "{cat2}", "Ⓐ"))
+        clean_lines = [TOKEN.sub("", ln).lstrip(" ") if (has_icon and i == 0) else TOKEN.sub("", ln)
+                       for i, ln in enumerate(raw_lines)]
+        max_rows = 2 if has_icon else 4
+        max_cols = (10 if no_rab else 8) if has_icon else (12 if no_rab else 10)
+        if len(clean_lines) > max_rows:
+            bad.append(f"too many lines ({len(clean_lines)} > {max_rows})")
+        for i, ln in enumerate(clean_lines):
+            if len(ln) > max_cols:
+                bad.append(f"line {i} over {max_cols}ch ({len(ln)}ch)")
+    elif box == "top_box":
+        if eid in ("topbox_01_got_item_p1", "topbox_02_got_item_p2"):
+            if len(raw_lines) > 3:
+                bad.append(f"too many lines ({len(raw_lines)} > 3)")
+            prefix = TOKEN.sub("", raw_lines[0]).strip()
+            if len(prefix) > 2:
+                bad.append(f"pickup prefix over 2ch ({len(prefix)}ch: {prefix!r})")
+            for i, ln in enumerate(plain_lines[1:3], 1):
+                if len(ln) > 12:
+                    bad.append(f"line {i} over 12ch ({len(ln)}ch)")
+        elif eid.startswith(("topbox_06", "topbox_07", "topbox_08", "topbox_09", "topbox_10", "topbox_11")):
+            if len(plain_lines) > 4:
+                bad.append(f"too many lines ({len(plain_lines)} > 4)")
+            for i, ln in enumerate(plain_lines[:4]):
+                lim = 12 if i < 2 else 10
+                if len(ln) > lim:
+                    bad.append(f"row {i} over {lim}ch ({len(ln)}ch)")
+        else:
+            if len(plain_lines) > 4:
+                bad.append(f"too many lines ({len(plain_lines)} > 4)")
+            for i, ln in enumerate(plain_lines):
+                if len(ln) > 12:
+                    bad.append(f"row {i} over 12ch ({len(ln)}ch)")
+    elif box == "item_name":
+        if len(plain_lines) > 2:
+            bad.append(f"too many lines ({len(plain_lines)} > 2)")
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln, "tiny")) > 32:
+                bad.append(f"line {i} over 32px ({pw}px)")
+    elif box == "battle_bubble":
+        if "Ⓧ" in jp:
+            sub = [TOKEN.sub("", ln).strip() for ln in raw_lines if not any(b in ln for b in "ⓍⓎⒷ")]
+            if len(sub) > 2:
+                bad.append(f"too many lines below X/Y/B ({len(sub)} > 2)")
+            for i, ln in enumerate(sub):
+                if len(ln) > 8:
+                    bad.append(f"line {i} over 8ch ({len(ln)}ch)")
+        elif "{cat1}" in jp or "{cat2}" in jp:
+            sub = [TOKEN.sub("", ln).strip() for ln in raw_lines]
+            if len(sub) > 2:
+                bad.append(f"too many lines beside cat ({len(sub)} > 2)")
+            for i, ln in enumerate(sub):
+                if len(ln) > 6:
+                    bad.append(f"line {i} over 6ch ({len(ln)}ch)")
+        else:
+            if len(plain_lines) > 4:
+                bad.append(f"too many lines ({len(plain_lines)} > 4)")
+            for i, ln in enumerate(plain_lines):
+                if len(ln) > 8:
+                    bad.append(f"line {i} over 8ch ({len(ln)}ch)")
+    elif box == "battle_menu":
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln.strip(), "8x8")) > 54:
+                bad.append(f"move {i} over 54px ({pw}px)")
+    elif box == "hud_side":
+        words = plain_lines[0].split()
+        if len(words) > 2:
+            bad.append("hud_side must be 1-2 words (2nd word shared)")
+        for w in words:
+            if (pw := _fonts.measure_px(w, "8x16")) > 32:
+                bad.append(f"word {w!r} over 32px ({pw}px)")
+    elif box == "hud_mode":
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln.strip(), "8x16")) > 28:
+                bad.append(f"mode {i} over 28px ({pw}px)")
+    elif box == "quit_box":
+        if len(plain_lines) >= 1 and (pw := _fonts.measure_px(plain_lines[0], "8x16")) > 96:
+            bad.append(f"question over 96px ({pw}px)")
+        if len(plain_lines) >= 2:
+            opts = plain_lines[1].split() if len(plain_lines) == 2 else plain_lines[1:3]
+            for opt_w in opts:
+                if (pw := _fonts.measure_px(opt_w, "8x16")) > 32:
+                    bad.append(f"choice {opt_w!r} over 32px ({pw}px)")
+    elif box == "result_banner":
+        lim = 96 if eid == "banner_win" else 112
+        for ln in plain_lines:
+            if (pw := _fonts.measure_px(ln.strip(), "8x16")) > lim:
+                bad.append(f"over {lim}px ({pw}px)")
+    elif box == "stage_plate":
+        if len(plain_lines) >= 1 and len(plain_lines[0]) > 10:
+            bad.append(f"header over 10ch ({len(plain_lines[0])}ch)")
+        if len(plain_lines) >= 2 and (pw := _fonts.measure_px(plain_lines[1], "8x16")) > 80:
+            bad.append(f"stage name over 80px ({pw}px)")
+    elif box in ("oam_plaza_title", "oam_cats_heading"):
+        if len(plain_lines) > 1:
+            bad.append("must be 1 line")
+        if (pw := _fonts.measure_px(plain_lines[0], "8x16") + 2) > 152:
+            bad.append(f"over 150px ({pw}px)")
+    elif box == "oam_plaza_menu":
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln, "8x16") + 2) > 128:
+                bad.append(f"item {i} over 126px ({pw}px)")
+    elif box == "oam_cat_breed":
+        if len(plain_lines) > 2:
+            bad.append(f"too many lines ({len(plain_lines)} > 2)")
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln, "tiny") + 2) > 48:
+                bad.append(f"line {i} over 46px ({pw}px)")
+    elif box == "oam_opt_desc":
+        if len(plain_lines) > 2:
+            bad.append(f"too many lines ({len(plain_lines)} > 2)")
+        non_sp = sum(1 for ln in plain_lines for c in ln if c != " ")
+        if non_sp > 31:
+            bad.append(f"over 31 non-space chars for 8x16 OAM ({non_sp} chars)")
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln, "8x16")) > 216:
+                bad.append(f"line {i} over 216px ({pw}px)")
+    elif box == "oam_opt_sub":
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln, "8x8")) > 96:
+                bad.append(f"sublabel {i} over 96px ({pw}px)")
+    elif box == "oam_opt_label":
+        if eid == "oam_opt_edit_com":
+            lim, want_n = 76, 3
+        elif eid == "oam_opt_edit_rules":
+            lim, want_n = 100, 3
+        else:
+            lim, want_n = 208, 1
+        if len(plain_lines) != want_n:
+            bad.append(f"expected {want_n} lines, got {len(plain_lines)}")
+        for i, ln in enumerate(plain_lines):
+            if (pw := _fonts.measure_px(ln, "8x16")) > lim:
+                bad.append(f"label {i} over {lim}px ({pw}px)")
+    elif box == "tile_str_opt":
+        if len(plain_lines) > 1:
+            bad.append("must be 1 line")
+        lim = 36 if eid in ("opt_val_blue", "opt_val_red") else 42
+        if (pw := _fonts.measure_px(plain_lines[0], "8x8")) > lim:
+            bad.append(f"over {lim}px ({pw}px)")
+    return bad
 
 
 def story(synopsis):

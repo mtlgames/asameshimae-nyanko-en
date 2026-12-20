@@ -18,8 +18,9 @@
 ## Free space
 
 **Plan: expand to 2 MiB** (size byte `$7FD7` = `$0B`). Banks `$20-$3F` (file `100000-1FFFFF`) are then free and
-reached by the LoROM mapper (guess until a test ROM boots with a byte read from there; do it in phase 5). Redrawn
-graphics and new OAM lists go there; LZ blocks that grow move there, keeping each inside one bank.
+reached by the LoROM mapper (**verified** in MesenCE: 2 MiB ROM with `$7FD7 = $0B` boots cleanly and CPU reads
+`20:8000` -> file `100000` verbatim). Redrawn graphics and new OAM lists go there; LZ blocks that grow move there,
+keeping each inside one bank.
 
 Candidate runs inside the 1 MiB (runs of `$00`/`$FF` >= 256 bytes; **candidates only**, not proven unused - trap-fill
 and tour before using any):
