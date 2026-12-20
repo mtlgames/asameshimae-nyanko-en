@@ -59,7 +59,7 @@ Binding for every translator and reviewer. Agents propose additions in reports; 
 | せんこう | First Move | | who plays first (roulette heading) | |
 | さきにプレイ | First Move | | Rules option: who plays first (same rule as せんこう) | Play First |
 | アニメ | Animation | | COM option: battle animation On/Off | Battle Scenes |
-| まだら | Spotty | | COM level between Normal and Smart (spotted coat = patchy play) | Fickle |
+| まだら | Mixed | | Cat Lineup (ねこのならび) start formation: blue and pink cats alternate in a 4x4 checker, vs ふつう Normal's 2x2 quadrants (`options_edit` scene). Not a COM level (those are Normal/Smart/Genius) | Fickle, Spotty (read as a COM level), Spotted (49 px, over the 42 px box) |
 | あそび・ねる | Play/Sleep | | Rules option | |
 
 ## Decisions from earlier batches

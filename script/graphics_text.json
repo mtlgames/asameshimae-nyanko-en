@@ -173,6 +173,26 @@
    "notes": "G19: Cat sprite prop sign (4 copies: 080000, 088000, 090000, 098000)"
   },
   {
+   "id": "gfx_17b_cat_out_sign_turned",
+   "addr": "rom:086800",
+   "file_off": "rom:086800",
+   "format": "graphics",
+   "box": "gfx_cat_prop",
+   "jp": "外出中",
+   "en": "Out",
+   "notes": "G19: the out sign's tumbling frame turned a quarter left (sheet rows 52-55; same in 088000, 090000, 098000)"
+  },
+  {
+   "id": "gfx_17c_cat_out_sign_flipped",
+   "addr": "rom:086800",
+   "file_off": "rom:086800",
+   "format": "graphics",
+   "box": "gfx_cat_prop",
+   "jp": "外出中",
+   "en": "Out",
+   "notes": "G19: the out sign's small upside-down tumbling frame (sheet rows 52-55; same in 088000, 090000, 098000)"
+  },
+  {
    "id": "gfx_18_win_next_heading",
    "addr": "block:063B33+7800",
    "file_off": "block:063B33+7800",

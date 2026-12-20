@@ -7,9 +7,12 @@ gfx/rows.tsv columns (tab-separated, '#' comments):
   id  dump  layer  x  y  w  h  clear  ink  outline  shadow  font  align
 dump: a ppudump.lua dir (work/gfxsrc/<scene>, made from the original ROM with tools/gfxsrc.py's recipe); layer 0-3;
 x y w h: the text rect in screen pixels on the 8 px map grid (scroll ignored, as in gfxsrc.py); clear: the palette
-index the rect is filled with first ('-' keeps the art: only for text drawn over nothing); ink / outline / shadow:
-indices ('-' none); font: 8x16 | 8x8 | tiny | tall (tiny at double height) | big (8x16 at double width);
-align: center | left. Lines split at \\n, centred vertically. Output PNGs are RGB in the cells' own palettes at
+index the rect is filled with first ('-' keeps the art: only for text drawn over nothing), or eI/J/.. to erase those
+indices (inpaint from above), ehI/J/.. (inpaint from the nearest kept pixel in the same row: horizontal bands),
+either with @X,Y,W,H (relative to the rect): erase and letter only in that box, the rest of the rect stays as is
+(a button bevel, a sign's edge); ink / outline / shadow: indices ('-' none); font: 8x16 | 8x8 | tiny | tall (tiny at
+double height) | big (8x16 at double width) | squat (tiny in 5 rows); align: center | left | rot90 (centred, turned
+a quarter left: reads bottom to top) | rot180 (upside down). Lines split at \\n, centred vertically. Output PNGs are RGB in the cells' own palettes at
 x1, cell grid aligned, so phase 7 imports them with the tile list `gfxsrc.py` prints for the same rect.
 """
 import argparse
@@ -34,9 +37,12 @@ def rows():
         c = line.split("\t")
         assert len(c) == 13, f"gfx/rows.tsv: {len(c)} columns in {line!r}"
         idx = lambda v: None if v == "-" else int(v)  # noqa: E731
-        erase = [int(v) for v in c[7][1:].split("/")] if c[7].startswith("e") else None
+        clear, _, box = c[7].partition("@")
+        hfill = clear.startswith("eh")
+        erase = [int(v) for v in clear[1 + hfill:].split("/")] if clear.startswith("e") else None
         out[c[0]] = dict(id=c[0], dump=c[1], layer=int(c[2]), x=int(c[3]), y=int(c[4]), w=int(c[5]),
-                         h=int(c[6]), clear=None if erase else idx(c[7]), erase=erase, ink=int(c[8]),
+                         h=int(c[6]), clear=None if erase else idx(clear), erase=erase, hfill=hfill,
+                         box=tuple(int(v) for v in box.split(",")) if box else None, ink=int(c[8]),
                          outline=idx(c[9]), shadow=idx(c[10]), font=c[11], align=c[12])
     return out
 
@@ -79,11 +85,12 @@ def mask_for(text, r):
     lines = text.replace("\\n", "\n").split("\n")
     w, h = r["w"], r["h"]
     font = r["font"]
-    base = {"tall": "tiny", "big": "8x16"}.get(font, font)
+    base = {"tall": "tiny", "big": "8x16", "squat": "tiny"}.get(font, font)
     wide = 2 if font == "big" else 1
     gh = 16 if base == "8x16" else 8
     tall = 2 if font == "tall" else 1
-    lh = gh * tall
+    src = [0, 2, 3, 5, 6] if font == "squat" else [yy // tall for yy in range(gh * tall)]  # squat keeps t's bar
+    lh = len(src)
     canvas = [[0] * w for _ in range(h)]
     y0 = (h - lh * len(lines)) // 2
     for li, line in enumerate(lines):
@@ -91,32 +98,53 @@ def mask_for(text, r):
         for yy in range(lh):
             for xx in range(w):
                 Y = y0 + li * lh + yy
-                if 0 <= Y < h and c[yy // tall][xx // wide]:
+                if 0 <= Y < h and c[src[yy]][xx // wide]:
                     canvas[Y][xx] = 1
         if fonts.measure_px(line, base) * wide - 1 > w - (2 if r["outline"] is not None else 0):
             raise ValueError(f"{r['id']}: {line!r} is {fonts.measure_px(line, base) * wide}px, rect {w}px")
     return canvas
 
 
+def text_mask(text, r):
+    """mask_for over the whole rect, the text set in the row's box (the rect if none), turned for rot90/rot180."""
+    bx, by, bw, bh = r["box"] or (0, 0, r["w"], r["h"])
+    rot = r["align"].startswith("rot")
+    m = mask_for(text, dict(r, w=bh if r["align"] == "rot90" else bw, h=bw if r["align"] == "rot90" else bh,
+                            align="center" if rot else r["align"]))
+    if r["align"] == "rot90":
+        m = [list(row) for row in zip(*m)][::-1]  # a quarter turn left: the text's end at the top
+    elif r["align"] == "rot180":
+        m = [row[::-1] for row in m[::-1]]
+    full = [[0] * r["w"] for _ in range(r["h"])]
+    for y, row in enumerate(m):
+        full[by + y][bx: bx + bw] = row
+    return full
+
 def redraw(r, text):
     idx, pal, col = region(r)
-    m = mask_for(text, r)
+    m = text_mask(text, r)
     h, w = r["h"], r["w"]
+    bx, by, bw, bh = r["box"] or (0, 0, w, h)
     out = [row[:] for row in idx] if r["clear"] is None else [[r["clear"]] * w for _ in range(h)]
     if r["erase"]:  # inpaint the old lettering: nearest kept pixel above in the same palette (keeps vertical
-        # texture such as wood grain or a panel edge), else that palette's commonest kept index in the rect
+        # texture such as wood grain or a panel edge), else that palette's commonest kept index in the rect;
+        # hfill: nearest kept pixel left or right in the same row first (horizontal bands: sky, a bar, ground)
         from collections import Counter
         common = {}
+        kept = lambda y, x: pal[y][x] == p and idx[y][x] not in r["erase"]  # noqa: E731
         for y in range(h):
             for x in range(w):
                 if idx[y][x] not in r["erase"]:
                     common.setdefault(pal[y][x], Counter())[idx[y][x]] += 1
-        for y in range(h):
-            for x in range(w):
+        for y in range(by, by + bh):
+            for x in range(bx, bx + bw):
                 if idx[y][x] in r["erase"]:
-                    up = next((idx[yy][x] for yy in range(y - 1, -1, -1)
-                               if pal[yy][x] == pal[y][x] and idx[yy][x] not in r["erase"]), None)
-                    out[y][x] = up if up is not None else common.get(pal[y][x], Counter({0: 1})).most_common(1)[0][0]
+                    p = pal[y][x]
+                    side = next((idx[y][xx] for d in range(1, w) for xx in (x - d, x + d)
+                                 if 0 <= xx < w and kept(y, xx)), None) if r["hfill"] else None
+                    up = next((idx[yy][x] for yy in range(y - 1, -1, -1) if kept(yy, x)), None)
+                    out[y][x] = next((v for v in (side, up) if v is not None),
+                                     common.get(p, Counter({0: 1})).most_common(1)[0][0])
     near = lambda y, x, d: any(0 <= y + dy < h and 0 <= x + dx < w and m[y + dy][x + dx] for dy, dx in d)  # noqa: E731
     ring = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
     # ink/outline/shadow are indices in the rect's commonest palette; cells in another palette (a label across

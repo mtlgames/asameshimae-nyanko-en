@@ -267,7 +267,7 @@
     "0F:BE7C[0]"
    ],
    "jp": "さいしょにいるねこの\\nならびかたをきめます",
-   "en": "Set the order the\\ncats start in.",
+   "en": "Set how the cats\\nline up at the start.",
    "notes": "Options desc: cat formation (16x16)",
    "records": [
     "30 90 00 30",
@@ -486,7 +486,7 @@
     "0F:BE7C[3]"
    ],
    "jp": "ひとりであそぶときの\\nせっていをします",
-   "en": "Settings for\\nplaying alone.",
+   "en": "Set options for\\nplaying alone.",
    "notes": "Options desc: 1P settings (16x16)",
    "records": [
     "30 90 c4 30",
@@ -719,7 +719,7 @@
     "0F:C1D9[1]"
    ],
    "jp": "まだら",
-   "en": "Spotty",
+   "en": "Mixed",
    "notes": "Option value: Spotted (formation)",
    "tiles": "49 6e 42"
   },

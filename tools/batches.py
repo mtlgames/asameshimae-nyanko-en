@@ -64,21 +64,6 @@ _PROP_8X16_BOXES = {
 }
 _FIXED_TILE_BOXES = {"prompt_box", "top_box", "battle_bubble"}
 
-_GFX_PX_LIMITS = {
-    "gfx_title": (208, 1),
-    "gfx_title_prompt": (160, 1),
-    "gfx_plaza_bg": (48, 2),
-    "gfx_opt_heading": (208, 1),
-    "gfx_opt_btn": (104, 1),
-    "gfx_map_banner": (136, 1),
-    "gfx_match_hud": (64, 1),
-    "gfx_cat_prop": (16, 1),
-    "gfx_result_heading": (208, 2),
-    "gfx_password_heading": (96, 1),
-    "gfx_result_btn": (80, 1),
-    "gfx_copyright": (224, 1),
-    "gfx_logos": (224, 1),
-}
 
 _KEY = {}  # id(entry) -> (entry, its key): id, or file:id when the id repeats across script files; holding the
 # entry keeps its id from being reused by another dict
@@ -208,9 +193,8 @@ def limit_label(entry):
         return "208px x 1 (8x16)"
     if box == "tile_str_opt":
         return "42px x 1 (8x8; Blue/Red<=36px, Random<=44px)"
-    if box in _GFX_PX_LIMITS:
-        px, ml = _GFX_PX_LIMITS[box]
-        return f"{px}px x {ml} (gfx)"
+    if box.startswith("gfx_"):  # the redraw's rect is the limit: gfx/rows.tsv, enforced by tests/test_gfx.py
+        return "its gfx/rows.tsv rect (gfx)"
     return ""
 
 
