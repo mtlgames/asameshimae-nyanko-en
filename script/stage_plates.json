@@ -18,7 +18,7 @@
     "03:A420[0]"
    ],
    "jp": "ステージ 1\\nやねのうえ",
-   "en": "",
+   "en": "Stage 1\\nRooftop",
    "notes": "Stage 1 plate (Rooftop)",
    "cols": 12,
    "rows": 6,
@@ -41,7 +41,7 @@
     "03:A420[1]"
    ],
    "jp": "ステージ 2\\nこうえん",
-   "en": "",
+   "en": "Stage 2\\nPark",
    "notes": "Stage 2 plate (Park)",
    "cols": 12,
    "rows": 6,
@@ -64,7 +64,7 @@
     "03:A420[2]"
    ],
    "jp": "ステージ 3\\nきりかぶ",
-   "en": "",
+   "en": "Stage 3\\nTree Stump",
    "notes": "Stage 3 plate (Tree Stump)",
    "cols": 12,
    "rows": 6,
@@ -87,7 +87,7 @@
     "03:A420[3]"
    ],
    "jp": "ステージ 4\\nいかだ",
-   "en": "",
+   "en": "Stage 4\\nRaft",
    "notes": "Stage 4 plate (Raft)",
    "cols": 12,
    "rows": 6,
@@ -110,7 +110,7 @@
     "03:A420[4]"
    ],
    "jp": "ステージ 5\\nかだん",
-   "en": "",
+   "en": "Stage 5\\nFlower Bed",
    "notes": "Stage 5 plate (Flower Bed)",
    "cols": 12,
    "rows": 6,
@@ -133,7 +133,7 @@
     "03:A420[5]"
    ],
    "jp": "ステージ 6\\nはすいけ",
-   "en": "",
+   "en": "Stage 6\\nLotus Pond",
    "notes": "Stage 6 plate (Lotus Pond)",
    "cols": 12,
    "rows": 6,
@@ -156,7 +156,7 @@
     "03:A420[6]"
    ],
    "jp": "ステージ 7\\nけいこく",
-   "en": "",
+   "en": "Stage 7\\nRavine",
    "notes": "Stage 7 plate (Valley)",
    "cols": 12,
    "rows": 6,
@@ -179,7 +179,7 @@
     "03:A420[7]"
    ],
    "jp": "ステージ 8\\nおしろ",
-   "en": "",
+   "en": "Stage 8\\nCastle",
    "notes": "Stage 8 plate (Castle)",
    "cols": 12,
    "rows": 6,
@@ -202,7 +202,7 @@
     "03:A420[8]"
    ],
    "jp": "スペシャル ステージ\\nかめのうえ",
-   "en": "",
+   "en": "Special Stage\\nTurtle Back",
    "notes": "Final stage plate (Turtle Back)",
    "cols": 12,
    "rows": 6,

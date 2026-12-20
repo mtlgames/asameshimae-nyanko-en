@@ -179,17 +179,17 @@ def limit_label(entry):
             return "6ch x 2 (beside cat)"
         return "8ch x 4"
     if box == "battle_menu":
-        return "54px x 3 lines (8x8)"
+        return "62px x 3 lines (8x8)"
     if box == "hud_side":
         return "2 words <= 32px each (8x16)"
     if box == "hud_mode":
-        return "28px x 2 lines (3-5ch)"
+        return "30px x 2 lines (tiny)"
     if box == "quit_box":
         return "line0 96px, Yes/No 32px ea (8x16)"
     if box == "result_banner":
         return ("96px" if eid == "banner_win" else "112px") + " (8x16)"
     if box == "stage_plate":
-        return "row0 10ch (8x8), row1 80px (8x16)"
+        return "row0 10ch (8x8; longer: 80px tiny), row1 80px (8x16)"
     if box in ("oam_plaza_title", "oam_cats_heading"):
         return "150px x 1 (8x16)"
     if box == "oam_plaza_menu":
@@ -207,7 +207,7 @@ def limit_label(entry):
             return "100px x 3 (8x16)"
         return "208px x 1 (8x16)"
     if box == "tile_str_opt":
-        return "42px x 1 (8x8; Blue/Red<=36px)"
+        return "42px x 1 (8x8; Blue/Red<=36px, Random<=44px)"
     if box in _GFX_PX_LIMITS:
         px, ml = _GFX_PX_LIMITS[box]
         return f"{px}px x {ml} (gfx)"
@@ -251,6 +251,10 @@ def width_problems(entry, en):
         has_icon = any(t in jp for t in ("{cat1}", "{cat2}", "Ⓐ"))
         clean_lines = [TOKEN.sub("", ln).lstrip(" ") if (has_icon and i == 0) else TOKEN.sub("", ln)
                        for i, ln in enumerate(raw_lines)]
+        # the icon is drawn at the left edge whatever its place in the string (insert.py _write_prompt_tilemap)
+        icon = next((t for t in ("{cat1}", "{cat2}", "Ⓐ") if t in jp), None)
+        if icon and not raw_lines[0].lstrip().startswith(icon):
+            bad.append(f"{icon} must start line 0 (the game draws it at the left edge)")
         max_rows = 2 if has_icon else 4
         max_cols = (10 if no_rab else 8) if has_icon else (12 if no_rab else 10)
         if len(clean_lines) > max_rows:
@@ -262,6 +266,9 @@ def width_problems(entry, en):
         if eid in ("topbox_01_got_item_p1", "topbox_02_got_item_p2"):
             if len(raw_lines) > 3:
                 bad.append(f"too many lines ({len(raw_lines)} > 3)")
+            # row 0 is fixed: cat icon, <=2ch prefix, item icon + name + "!" (insert.py _write_topbox_tilemap)
+            if "{item}" not in raw_lines[0] or "{item}" in "".join(raw_lines[1:]):
+                bad.append("{item} must be on line 0 (its icon and name have a fixed slot there)")
             prefix = TOKEN.sub("", raw_lines[0]).strip()
             if len(prefix) > 2:
                 bad.append(f"pickup prefix over 2ch ({len(prefix)}ch: {prefix!r})")
@@ -310,8 +317,9 @@ def width_problems(entry, en):
                     bad.append(f"line {i} over 8ch ({len(ln)}ch)")
     elif box == "battle_menu":
         for i, ln in enumerate(plain_lines):
-            if (pw := _fonts.measure_px(ln.strip(), "8x8")) > 54:
-                bad.append(f"move {i} over 54px ({pw}px)")
+            # 64 px canvas since the menu was widened one column (insert.py _widen_battle_menu_tilemap)
+            if (pw := _fonts.measure_px(ln.strip(), "8x8")) > 62:
+                bad.append(f"move {i} over 62px ({pw}px)")
     elif box == "hud_side":
         words = plain_lines[0].split()
         if len(words) > 2:
@@ -321,8 +329,9 @@ def width_problems(entry, en):
                 bad.append(f"word {w!r} over 32px ({pw}px)")
     elif box == "hud_mode":
         for i, ln in enumerate(plain_lines):
-            if (pw := _fonts.measure_px(ln.strip(), "8x16")) > 28:
-                bad.append(f"mode {i} over 28px ({pw}px)")
+            # tall tiny font in 32 px plates with a 1px border (insert.py _install_hud_mode)
+            if (pw := _fonts.measure_px(ln.strip(), "tiny")) > 30:
+                bad.append(f"mode {i} over 30px ({pw}px)")
     elif box == "quit_box":
         if len(plain_lines) >= 1 and (pw := _fonts.measure_px(plain_lines[0], "8x16")) > 96:
             bad.append(f"question over 96px ({pw}px)")
@@ -337,8 +346,9 @@ def width_problems(entry, en):
             if (pw := _fonts.measure_px(ln.strip(), "8x16")) > lim:
                 bad.append(f"over {lim}px ({pw}px)")
     elif box == "stage_plate":
-        if len(plain_lines) >= 1 and len(plain_lines[0]) > 10:
-            bad.append(f"header over 10ch ({len(plain_lines[0])}ch)")
+        # over 10 chars the header is drawn proportionally in the tiny font (insert.py _patch_stage_plates)
+        if len(plain_lines) >= 1 and len(plain_lines[0]) > 10 and (pw := _fonts.measure_px(plain_lines[0], "tiny")) > 80:
+            bad.append(f"header over 80px tiny ({pw}px)")
         if len(plain_lines) >= 2 and (pw := _fonts.measure_px(plain_lines[1], "8x16")) > 80:
             bad.append(f"stage name over 80px ({pw}px)")
     elif box in ("oam_plaza_title", "oam_cats_heading"):
@@ -384,7 +394,8 @@ def width_problems(entry, en):
     elif box == "tile_str_opt":
         if len(plain_lines) > 1:
             bad.append("must be 1 line")
-        lim = 36 if eid in ("opt_val_blue", "opt_val_red") else 42
+        # Random is always the last column of its row (Blue, Red, Random): room to the panel edge, docs/boxes.tsv
+        lim = 36 if eid in ("opt_val_blue", "opt_val_red") else 44 if eid == "opt_val_random" else 42
         if (pw := _fonts.measure_px(plain_lines[0], "8x8")) > lim:
             bad.append(f"over {lim}px ({pw}px)")
     return bad

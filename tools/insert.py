@@ -420,8 +420,8 @@ def _install_item_names(fc000: bytearray, entries: list[dict], texts: dict[str, 
         + list(range(0x184, 0x190))
         + list(range(0x194, 0x1A0))
         + list(range(0x1A4, 0x1B0))
-        + list(range(0x1B4, 0x1C0))
-    )  # 64 free tiles, never overwritten by 0FF400 ($120..$17F)
+        + list(range(0x1B4, 0x1BC))
+    )  # 60 free tiles, never overwritten by 0FF400 ($120..$17F); $1BC..$1BF are HUD_MODE_CAPS
     tile_map: dict[bytes, int] = {}
     slot_pos = 0
     out_tilemaps: dict[str, bytes] = {}
@@ -438,7 +438,7 @@ def _install_item_names(fc000: bytearray, entries: list[dict], texts: dict[str, 
                 continue
             if t not in tile_map:
                 if slot_pos >= len(free_slots):
-                    raise ValueError("0FC000 item_name tile pool overflow (>64 unique tiles)")
+                    raise ValueError("0FC000 item_name tile pool overflow (>60 unique tiles)")
                 idx = free_slots[slot_pos]
                 slot_pos += 1
                 tile_map[t] = idx
@@ -470,43 +470,63 @@ def _install_hud_sides(fc000: bytearray, texts: dict[str, str]) -> None:
             fc000[(r1_base + col) * 16 : (r1_base + col + 1) * 16] = ts[4 + col]
 
 
-def _install_hud_mode(fc000: bytearray, texts: dict[str, str]) -> None:
-    """Render SET / BTL mode indicator plates into 0FC000 ($BC..$DF big SET, $C1..$C2 small BTL,
-    $BA..$BB small SET, $D0..$DB big BTL)."""
+HUD_MODE_CAPS = (0x1BC, 0x1BD, 0x1BE, 0x1BF)  # small-plate ends: SET left/right, BTL left/right (D4: full words)
+HUD_SCREEN_MAP = 0x0FE000  # the match's BG3 screen map as first loaded
+
+
+def _tall_tiny(word: str, w: int, ink: int, bg: int) -> list[list[int]]:
+    """FONT_TINY at double height (w x 16): a condensed tall face for words in 30 px HUD plates."""
+    c = fonts.render_prop_canvas([word], w, 8, font="tiny", ink=ink, bg=bg, align="center", valign="top")
+    return [row[:] for row in c for _ in range(2)]
+
+
+def _install_hud_mode(fc000: bytearray, texts: dict[str, str], entries: list[dict]) -> dict[str, bytes]:
+    """Render the Set / Battle mode plates into 0FC000 and return the hud_mode tilemaps by entry id.
+    Big plates (32x24, gold border): SET $BC..$BF/$CC..$CF/$DC..$DF (pal 6), BTL $D0..$DB (pal 7), tall tiny font.
+    Small dim plates widened from 16 px ($BA,$BB / $C1,$C2) to 32 px: their cloud-background end tiles
+    ($B8,$B9 / $C0,$C3, pal 0) are swapped in the tilemap for HUD_MODE_CAPS in the plate's palette."""
     lines = texts.get("hud_mode_set", "SET\nBTL").replace("\\n", "\n").split("\n")
     w_set = lines[0].strip() if lines else "SET"
     w_btl = lines[1].strip() if len(lines) > 1 else "BTL"
 
-    def draw_plate(word: str, w: int, h: int, font_name: str) -> list[bytes]:
-        c = fonts.render_prop_canvas([word], w, h, font=font_name, ink=3, bg=2, align="center", valign="center")
-        # Crisp 1px gold border (index 1) matching original HUD plates
+    def border(c: list[list[int]], top_bottom_only: bool = False) -> list[list[int]]:
+        h, w = len(c), len(c[0])
         for x in range(w):
-            c[0][x] = 1
-            c[h - 1][x] = 1
-        for y in range(h):
-            c[y][0] = 1
-            c[y][w - 1] = 1
-        return fonts.canvas_to_tiles(c, bpp=2)
+            c[0][x] = c[h - 1][x] = 1
+        if not top_bottom_only:
+            for y in range(h):
+                c[y][0] = c[y][w - 1] = 1
+        return c
 
-    # Big SET (32x24 -> 4x3 tiles at $BC..$BF, $CC..$CF, $DC..$DF)
-    ts = draw_plate(w_set, 32, 24, "8x16")
-    for r, base in enumerate((0xBC, 0xCC, 0xDC)):
-        for col in range(4):
-            fc000[(base + col) * 16 : (base + col + 1) * 16] = ts[r * 4 + col]
-    # Big BTL (32x24 -> 4x3 tiles at $D0..$D3, $D4..$D7, $D8..$DB)
-    ts = draw_plate(w_btl, 32, 24, "8x16")
-    for r, base in enumerate((0xD0, 0xD4, 0xD8)):
-        for col in range(4):
-            fc000[(base + col) * 16 : (base + col + 1) * 16] = ts[r * 4 + col]
-    # Small SET ($BA..$BB, 16x8) and Small BTL ($C1..$C2, 16x8)
-    for word, base in [(w_set[:3], 0xBA), (w_btl[:3], 0xC1)]:
-        c = fonts.render_prop_canvas([word], 16, 8, font="8x8", ink=3, bg=2, align="center", valign="center")
-        for x in range(16):
-            c[0][x] = 1
-            c[7][x] = 1
-        ts_s = fonts.canvas_to_tiles(c, bpp=2)
-        for col in range(2):
-            fc000[(base + col) * 16 : (base + col + 1) * 16] = ts_s[col]
+    def put_tiles(ts: list[bytes], ids: list[int]) -> None:
+        for t, i in zip(ts, ids):
+            fc000[i * 16 : (i + 1) * 16] = t
+
+    for word, ids in ((w_set, [0xBC, 0xBD, 0xBE, 0xBF, 0xCC, 0xCD, 0xCE, 0xCF, 0xDC, 0xDD, 0xDE, 0xDF]),
+                      (w_btl, list(range(0xD0, 0xDC)))):
+        c = [[2] * 32 for _ in range(4)] + _tall_tiny(word, 32, ink=3, bg=2) + [[2] * 32 for _ in range(4)]
+        put_tiles(fonts.canvas_to_tiles(border(c), bpp=2), ids)
+    # small plates 32x8: tiny glyph rows 0-6 sit on rows 1-7 under a 1px top border; the plate's left/right
+    # edges come from the border columns. SET dim: yellow on green (ink 3, bg 2); BTL dim: blue on pink (2 on 3).
+    for word, ink, bg, ids in ((w_set, 3, 2, [HUD_MODE_CAPS[0], 0xBA, 0xBB, HUD_MODE_CAPS[1]]),
+                               (w_btl, 2, 3, [HUD_MODE_CAPS[2], 0xC1, 0xC2, HUD_MODE_CAPS[3]])):
+        g = fonts.render_prop_canvas([word], 32, 8, font="tiny", ink=ink, bg=bg, align="center", valign="top")
+        c = [[1] * 32] + g[:7]
+        for y in range(8):
+            c[y][0] = c[y][31] = 1
+        put_tiles(fonts.canvas_to_tiles(c, bpp=2), ids)
+
+    # tilemaps (4x4 words): swap the small plate's end tiles for the caps, in the middle tiles' palette
+    out = {}
+    for e in entries:
+        rows = [[int(w, 16) for w in row.split()] for row in e["words"]]
+        for row in rows:
+            if (row[1] & 0x3FF) in (0xBA, 0xC1):
+                a, b = (HUD_MODE_CAPS[0], HUD_MODE_CAPS[1]) if (row[1] & 0x3FF) == 0xBA else (HUD_MODE_CAPS[2], HUD_MODE_CAPS[3])
+                pal = row[1] & 0xFC00
+                row[0], row[3] = pal | a, pal | b
+        out[e["id"]] = b"".join(_u16_le(w) for row in rows for w in row)
+    return out
 
 
 def _install_quit_and_banners(fe800: bytearray, ff000: bytearray, texts: dict[str, str]) -> None:
@@ -563,24 +583,45 @@ def _install_battle_font_and_menu(f0000: bytearray, menu_text: str) -> None:
         )
         f0000[t_idx * 16 : (t_idx + 1) * 16] = tile_bytes
 
-    # Render all 3 move labels together into one 56x40 canvas (7 cols x 5 tile rows: $22..$28, $32..$38, $42..$48, $52..$58, $62..$68)
+    # Render all 3 move labels into one 64x40 canvas: 8 cols x 5 tile rows. Cols 0-6 are the original tiles
+    # $22..$28 .. $62..$68; col 7 uses the blank tiles in BATTLE_MENU_COL8 (the box is widened one column left
+    # by _widen_battle_menu_tilemap so "Cat Punch" fits without abbreviating, D4).
     moves = [
         ln.replace("Ⓧ", "").replace("Ⓨ", "").replace("Ⓑ", "").strip()
         for ln in menu_text.replace("\\n", "\n").split("\n")
     ]
-    canvas = [[1] * 56 for _ in range(40)]  # index 1 = cream menu paper
+    canvas = [[1] * 64 for _ in range(40)]  # index 1 = cream menu paper
     for y_off, move in zip((3, 16, 29), moves[:3]):
         pw = fonts.measure_px(move, "8x8")
-        if pw > 54:
-            raise ValueError(f"battle_menu move too wide ({pw} > 54 px): {move!r}")
-        sub = fonts.render_prop_canvas([move], 56, 10, font="8x8", ink=3, bg=1, shadow=2, align="left", valign="center")
+        if pw > 62:
+            raise ValueError(f"battle_menu move too wide ({pw} > 62 px): {move!r}")
+        sub = fonts.render_prop_canvas([move], 64, 10, font="8x8", ink=3, bg=1, shadow=2, align="left", valign="center")
         for y in range(10):
             if 0 <= y_off + y < 40:
                 canvas[y_off + y] = sub[y]
-    ts = fonts.canvas_to_tiles(canvas, bpp=2)  # 7 cols x 5 rows = 35 tiles
+    ts = fonts.canvas_to_tiles(canvas, bpp=2)  # 8 cols x 5 rows = 40 tiles
     for r, base in enumerate((0x22, 0x32, 0x42, 0x52, 0x62)):
-        for col in range(7):
-            f0000[(base + col) * 16 : (base + col + 1) * 16] = ts[r * 7 + col]
+        for col in range(8):
+            t = base + col if col < 7 else BATTLE_MENU_COL8[r]
+            f0000[t * 16 : (t + 1) * 16] = ts[r * 8 + col]
+
+
+BATTLE_MENU_COL8 = (0x6B, 0x6C, 0x6D, 0x6E, 0x6F)  # all-zero, unreferenced tiles in the original 0F0000 set
+BATTLE_MENU_MAP = 0x0227B0  # file offset of 04:A7B0, 32x7 BG3 tilemap: speech bubble cols 2-12, menu cols 20-30
+
+
+def _widen_battle_menu_tilemap(tm: bytes) -> bytes:
+    """Move the menu's left frame and button icons one column left (cols 20-29 -> 19-28) and give each text row
+    an 8th tile at col 29; col 19 is empty in every row of the original."""
+    words = [tm[i] | tm[i + 1] << 8 for i in range(0, len(tm), 2)]
+    for r in range(7):
+        row = words[r * 32 : (r + 1) * 32]
+        assert row[19] == 0, f"battle menu row {r} col 19 not empty"
+        row[19:29] = row[20:30]
+        if 1 <= r <= 5:
+            row[29] = (row[29] & 0xFC00) | BATTLE_MENU_COL8[r - 1]  # same palette/priority as the text row
+        words[r * 32 : (r + 1) * 32] = row
+    return b"".join(_u16_le(w) for w in words)
 
 
 def _write_battle_bubble_tilemap(entry: dict, text: str) -> bytes:
@@ -642,35 +683,21 @@ def _write_battle_bubble_tilemap(entry: dict, text: str) -> bytes:
 # ---- 3. Island Map Stage Plates (block 06BA4E) ----
 
 def _patch_stage_plates(blk_map: bytearray, entries: list[dict], texts: dict[str, str]) -> None:
-    """Install 95-glyph 8x8 ASCII font at $60..$BE of 06BA4E+$5400 and update all 9 stage plates."""
+    """Draw all 9 stage plates into one deduplicated tile pool in 06BA4E+$5400 (BG3 chr; only $00..$BF reach VRAM,
+    and the map's BG3 uses no tile above the plates'): header glyphs in the 8x8 font, a header over 10 chars in
+    the proportional tiny font, stage names proportional 8x16. Pool: $03..$0F + $13..$BF = 186 tiles."""
     chr_base = 0x5400
-    for i, ch in enumerate(fonts.ASCII_CHARS):
-        t_idx = 0x60 + i  # $60..$BE
-        tile_bytes = fonts.encode_2bpp_tile(
-            fonts.glyph_to_pixels(fonts.FONT_8X8_CENTERED[ch], ink=1, bg=0, shadow=2)
-        )
-        blk_map[chr_base + t_idx * 16 : chr_base + (t_idx + 1) * 16] = tile_bytes
-
-    # Free slots for proportional 8x16 stage names: $03..$0F (13) + $13..$5F (77) = 90 tiles
-    free_slots = list(range(0x03, 0x10)) + list(range(0x13, 0x60))
+    free_slots = list(range(0x03, 0x10)) + list(range(0x13, 0xC0))
     tile_pool: dict[bytes, int] = {}
-    slot_pos = 0
     blank_tile = bytes(16)
 
-    # First check if all 9 proportional 8x16 stage names fit in 90 unique tiles
-    rendered_names: dict[str, list[bytes]] = {}
-    unique_check: set[bytes] = set()
-    for e in entries:
-        lines = texts[e["id"]].replace("\\n", "\n").split("\n")
-        name = lines[1] if len(lines) > 1 else ""
-        c = fonts.render_prop_canvas([name], 80, 16, font="8x16", ink=1, bg=0, shadow=2, align="center", valign="center")
-        ts = fonts.canvas_to_tiles(c, bpp=2)
-        rendered_names[e["id"]] = ts
-        for t in ts:
-            if t != blank_tile:
-                unique_check.add(t)
-
-    use_prop16 = len(unique_check) <= len(free_slots)
+    def pooled(t: bytes) -> int:
+        if t not in tile_pool:
+            if len(tile_pool) >= len(free_slots):
+                raise ValueError(f"stage plate tile pool overflow (> {len(free_slots)} unique tiles)")
+            tile_pool[t] = free_slots[len(tile_pool)]
+            blk_map[chr_base + tile_pool[t] * 16 : chr_base + (tile_pool[t] + 1) * 16] = t
+        return tile_pool[t]
 
     for e in entries:
         blk_off = int(e["file_off"].split("+")[1], 16)
@@ -680,42 +707,30 @@ def _patch_stage_plates(blk_map: bytearray, entries: list[dict], texts: dict[str
         hdr = lines[0] if lines else ""
         name = lines[1] if len(lines) > 1 else ""
 
-        # Row 1: header (10 cols, pal 2 = 0x2800)
-        if len(hdr) > 10:
-            raise ValueError(f"{e['id']} header > 10 cols: {hdr!r}")
+        # Row 1: header (10 cols, pal 2 = 0x2800); over 10 chars ("Special Stage") it is drawn proportionally in
+        # FONT_TINY into pooled tiles instead of being cut (D4)
         for c in range(1, 11):
             grid[1][c] = 0x2000
-        for i, ch in enumerate(hdr):
-            code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
-            grid[1][1 + i] = 0x2800 | (0x60 + (code - 0x20))
+        if len(hdr) > 10:
+            if fonts.measure_px(hdr, "tiny") > 80:
+                raise ValueError(f"{e['id']} header over 80 px in the tiny font: {hdr!r}")
+            c8 = fonts.render_prop_canvas([hdr], 80, 8, font="tiny", ink=1, bg=0, shadow=2, align="left", valign="top")
+            for col, t in enumerate(fonts.canvas_to_tiles(c8, bpp=2)):
+                if t != blank_tile:
+                    grid[1][1 + col] = 0x2800 | pooled(t)
+        for i, ch in enumerate(hdr if len(hdr) <= 10 else ""):
+            if ch != " ":
+                g = fonts.FONT_8X8_CENTERED[ch if 0x20 <= ord(ch) <= 0x7E else "?"]
+                grid[1][1 + i] = 0x2800 | pooled(fonts.encode_2bpp_tile(fonts.glyph_to_pixels(g, ink=1, bg=0, shadow=2)))
 
         # Rows 2..3: stage name (10x2 tiles, pal 1 = 0x2400)
         for r in (2, 3):
             for c in range(1, 11):
                 grid[r][c] = 0x2000
-        if use_prop16:
-            ts = rendered_names[e["id"]]
-            for r_off in range(2):
-                for col in range(10):
-                    t = ts[r_off * 10 + col]
-                    if t == blank_tile:
-                        grid[2 + r_off][1 + col] = 0x2000
-                    else:
-                        if t not in tile_pool:
-                            idx = free_slots[slot_pos]
-                            slot_pos += 1
-                            tile_pool[t] = idx
-                            blk_map[chr_base + idx * 16 : chr_base + (idx + 1) * 16] = t
-                        grid[2 + r_off][1 + col] = 0x2400 | tile_pool[t]
-        else:
-            # Fallback to 8x8 ASCII on row 2 (or rows 2-3)
-            if len(name) > 10:
-                raise ValueError(f"{e['id']} name > 10 cols: {name!r}")
-            x = 1 + (10 - len(name)) // 2
-            for ch in name:
-                code = ord(ch) if 0x20 <= ord(ch) <= 0x7E else ord("?")
-                grid[2][x] = 0x2400 | (0x60 + (code - 0x20))
-                x += 1
+        c16 = fonts.render_prop_canvas([name], 80, 16, font="8x16", ink=1, bg=0, shadow=2, align="center", valign="center")
+        for i, t in enumerate(fonts.canvas_to_tiles(c16, bpp=2)):
+            if t != blank_tile:
+                grid[2 + i // 10][1 + i % 10] = 0x2400 | pooled(t)
 
         buf = bytearray()
         for r in range(6):
@@ -1087,7 +1102,15 @@ def build_patched_rom(
         put(rom, off, item_tms[e["id"]], f"item:{e['id']}", orig, log)
 
     _install_hud_sides(fc000, texts)
-    _install_hud_mode(fc000, texts)
+    hud_entries = [e for e in docs["match_ui.json"]["entries"] if e["box"] == "hud_mode"]
+    for eid, tm in _install_hud_mode(fc000, texts, hud_entries).items():
+        e = next(x for x in hud_entries if x["id"] == eid)
+        put(rom, int(e["file_off"], 16), tm, f"hud_mode:{eid}", orig, log)
+    # the match's first BG3 screen map (0FE000, 32x32) draws the Set-mode plates itself: same cap swap there
+    hud_map_row = HUD_SCREEN_MAP + 7 * 64 + 27 * 2  # small Battle plate at screen col 27-30, row 7
+    assert orig[hud_map_row : hud_map_row + 8] == bytes.fromhex("C020C13CC23CC320"), "0FE000 HUD map moved"
+    put(rom, hud_map_row, _u16_le(0x3C00 | HUD_MODE_CAPS[2]) + orig[hud_map_row + 2 : hud_map_row + 6]
+        + _u16_le(0x3C00 | HUD_MODE_CAPS[3]), "hud_mode:0FE000 screen map", orig, log)
     _install_quit_and_banners(fe800, ff000, texts)
 
     put(rom, 0xFC000, bytes(fc000), "chr:0FC000", orig, log)
@@ -1099,6 +1122,8 @@ def build_patched_rom(
     f0000 = bytearray(orig[0xF0000:0xF1000])
     _install_battle_font_and_menu(f0000, texts["battle_menu"])
     put(rom, 0xF0000, bytes(f0000), "chr:0F0000", orig, log)
+    put(rom, BATTLE_MENU_MAP, _widen_battle_menu_tilemap(orig[BATTLE_MENU_MAP:BATTLE_MENU_MAP + 0x1C0]),
+        "battle_menu:tilemap", orig, log)
     for e in docs["match_ui.json"]["entries"]:
         if e["box"] == "battle_bubble":
             off = int(e["file_off"], 16)

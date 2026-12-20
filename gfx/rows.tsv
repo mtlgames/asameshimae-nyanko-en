@@ -1,0 +1,19 @@
+# id	dump	layer	x	y	w	h	clear	ink	outline	shadow	font	align  (see tools/gfx.py)
+gfx_02_title_prompt	work/gfxsrc/title	0	56	160	144	16	0	1	-	2	8x16	center
+gfx_03_plaza_graffiti	work/gfxsrc/plaza	0	208	80	32	56	e12/13/14	14	-	-	tiny	center
+gfx_04_opt_heading	work/gfxsrc/options	0	16	16	216	24	5	6	-	7	8x16	center
+gfx_05_opt_btn_order	work/gfxsrc/options	0	24	48	96	24	e7/8	7	-	8	8x16	center
+gfx_06_opt_btn_rules	work/gfxsrc/options	0	136	48	96	24	e7/8	7	-	8	8x16	center
+gfx_07_opt_btn_com	work/gfxsrc/options	0	24	72	96	24	e7/8	7	-	8	8x16	center
+gfx_08_opt_btn_solo	work/gfxsrc/options	0	136	72	96	24	e7/8	7	-	8	8x16	center
+gfx_09_opt_btn_return	work/gfxsrc/options	0	136	96	96	24	e7/8	7	-	8	8x16	center
+gfx_10_map_banner	work/gfxsrc/map_s1	1	64	24	112	16	e9/10	10	-	9	8x16	center
+gfx_11_hud_first_move	work/gfxsrc/roulette	2	112	80	64	16	e1/3	3	-	-	tall	center
+gfx_12_hud_blue	work/gfxsrc/match_s1	1	24	152	24	16	e4/7/8/9/12/14	14	9	-	tall	center
+gfx_13_hud_red	work/gfxsrc/match_s1	1	208	152	24	16	e4/7/8/9/10/11/12/13/14	14	5	-	tall	center
+gfx_17_cat_out_sign	rom:81400:work/gfxsrc/match_s1:12	0	4	24	24	16	e7/12	7	-	12	tiny	center
+gfx_18_win_next_heading	work/gfxsrc/win_next	0	48	32	168	40	0	15	-	14	8x16	center
+gfx_19_password_heading	work/gfxsrc/win_next	0	72	96	80	16	e10/12/13/15	12	-	-	8x16	center
+gfx_20_lose_retry_heading	work/gfxsrc/lose_retry	0	16	24	240	48	0	15	-	14	8x16	center
+gfx_21_lose_btn_retry	work/gfxsrc/lose_retry	0	24	88	80	24	e5/7	7	-	5	8x16	center
+gfx_22_lose_btn_quit	work/gfxsrc/lose_retry	0	144	88	80	24	e5/7	7	-	5	8x16	center

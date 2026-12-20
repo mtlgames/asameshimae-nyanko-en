@@ -3,7 +3,7 @@
 # All text groups are pixel- or icon-layout-checked by tools/batches.py (using tools/fonts.py widths);
 # wrap=px delegates exact per-entry width/row checks to batches.py while boxes.py enforces every group's row and shot.
 battle_bubble	px	64	work/qa/shots/battle.png	8x4 BG3 2bpp 8x8 ASCII (64x32 px): 8 cols x 4 lines normal, 8x2 below X/Y/B, 6x2 beside cat icon
-battle_menu	px	54	work/qa/shots/battle.png	56x40 px packed 5-row BG3 2bpp canvas, 3 lines (LISTS), proportional 8x8 <= 54 px/move
+battle_menu	px	62	work/qa/shots/battle.png	64x40 px packed 5-row BG3 2bpp canvas (widened one column in phase 6, insert.py _widen_battle_menu_tilemap), 3 lines (LISTS), proportional 8x8 <= 62 px/move
 gfx_cat_prop	px	16	work/qa/shots/match_s1.png	16x16 px OBJ sign prop on cat sprite (4 copies: 080000/088000/090000/098000)
 gfx_copyright	px	224	work/qa/shots/credits_end.png	Copyright lines (already English/Latin)
 gfx_logos	px	224	work/qa/shots/title.png	ZAMUSE / J-FORCE logos (already English/Latin)
@@ -17,7 +17,7 @@ gfx_result_btn	px	80	work/qa/shots/lose_retry.png	Lose-screen Retry/Quit buttons
 gfx_result_heading	px	208	work/qa/shots/win_next.png	Win/lose result headings on BG1 (063B33), 208x48 px (1-2 lines)
 gfx_title	px	208	work/qa/shots/title.png	Title logo (BG raw bank 09; keep/translate per D5)
 gfx_title_prompt	px	160	work/qa/shots/title.png	Title Press Start prompt (BG raw bank 09), 160x16 px
-hud_mode	px	28	work/qa/shots/match_s1.png	4x4 BG3 2bpp HUD mode plate (0FC000): 2 lines (LISTS), 32x24 big / 16x8 small (<= 28 px, 3-5 chars)
+hud_mode	px	30	work/qa/shots/match_s1.png	4x4 BG3 2bpp HUD mode plate (0FC000): 2 lines (LISTS), 32x24 big / 32x8 small (small widened in phase 6), tall tiny font <= 30 px
 hud_side	px	64	work/qa/shots/match_s1.png	8x2 BG3 2bpp roulette label (0FC000): 2 words <= 32 px each (64x16 px total, shared 2nd word)
 item_name	px	32	work/qa/shots/item_pickup.png	4x2 BG3 2bpp tilemap (0FC000 free pool): proportional FONT_TINY (3..5x7), 32x16 px (1-2 lines)
 oam_cat_breed	px	46	work/qa/shots/cats.png	16x16 4bpp OAM strip (053583+$3000): proportional FONT_TINY (3..5x7), 46x16 px (1-2 lines, x=104..152)

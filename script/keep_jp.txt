@@ -1,0 +1,1 @@
+gfx_01_title_logo@rom:04CD71 D5: no official English logo exists, so the stylised title logo stays Japanese

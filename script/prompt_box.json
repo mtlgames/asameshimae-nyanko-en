@@ -18,7 +18,7 @@
     "00:9AEF[0]"
    ],
    "jp": "{cat1} のばんだよ!",
-   "en": "",
+   "en": "{cat1}'s turn!",
    "notes": "Turn banner (blue cat / P1)",
    "cols": 14,
    "rows": 4,
@@ -40,7 +40,7 @@
     "00:9B0F[0]"
    ],
    "jp": "{cat2} のばんだよ!",
-   "en": "",
+   "en": "{cat2}'s turn!",
    "notes": "Turn banner (pink cat / P2)",
    "cols": 14,
    "rows": 4,
@@ -63,7 +63,7 @@
     "00:9B0F[1]"
    ],
    "jp": "マークによべるよ",
-   "en": "",
+   "en": "You can\\ncall cats\\nto marks!",
    "notes": "Valid mark space prompt",
    "cols": 14,
    "rows": 4,
@@ -86,7 +86,7 @@
     "00:9B0F[2]"
    ],
    "jp": "そこはよべないヨ",
-   "en": "",
+   "en": "Can't call\\nthere!",
    "notes": "Invalid mark space prompt",
    "cols": 14,
    "rows": 4,
@@ -109,7 +109,7 @@
     "00:9B0F[3]"
    ],
    "jp": "Ⓐできめて!",
-   "en": "",
+   "en": "Ⓐ to pick!",
    "notes": "Press A to choose (with rabbit)",
    "cols": 14,
    "rows": 4,
@@ -131,7 +131,7 @@
     "00:9AEF[4]"
    ],
    "jp": "{cat1} はパスだよ!",
-   "en": "",
+   "en": "{cat1} passes!",
    "notes": "Pass notice (blue cat / P1)",
    "cols": 14,
    "rows": 4,
@@ -153,7 +153,7 @@
     "00:9B0F[4]"
    ],
    "jp": "{cat2} はパスだよ!",
-   "en": "",
+   "en": "{cat2} passes!",
    "notes": "Pass notice (pink cat / P2)",
    "cols": 14,
    "rows": 4,
@@ -176,7 +176,7 @@
     "00:9B0F[5]"
    ],
    "jp": "つぎはバトルだ!",
-   "en": "",
+   "en": "Next up:\\nbattle!",
    "notes": "Battle starting notice",
    "cols": 14,
    "rows": 4,
@@ -199,7 +199,7 @@
     "00:9B0F[6]"
    ],
    "jp": "ひかってる\\nネコにバトル",
-   "en": "",
+   "en": "Battle a\\nglowing\\ncat!",
    "notes": "Choose glowing cat to battle",
    "cols": 14,
    "rows": 4,
@@ -222,7 +222,7 @@
     "00:9B0F[7]"
    ],
    "jp": "そこはできないヨ",
-   "en": "",
+   "en": "You can't\\ndo that\\nthere!",
    "notes": "Invalid action target",
    "cols": 14,
    "rows": 4,
@@ -245,7 +245,7 @@
     "00:9B0F[8]"
    ],
    "jp": "バトルできないヨ",
-   "en": "",
+   "en": "Can't\\nbattle!",
    "notes": "Cannot battle here",
    "cols": 14,
    "rows": 4,
@@ -268,7 +268,7 @@
     "00:9B0F[9]"
    ],
    "jp": "Ⓐできめて!",
-   "en": "",
+   "en": "Ⓐ to pick!",
    "notes": "Press A to decide (no rabbit)",
    "cols": 14,
    "rows": 4,
@@ -291,7 +291,7 @@
     "00:9B0F[10]"
    ],
    "jp": "アイテムを\\nもってないヨ!",
-   "en": "",
+   "en": "You have\\nno items!",
    "notes": "No items held",
    "cols": 14,
    "rows": 4,
@@ -314,7 +314,7 @@
     "00:9B0F[11]"
    ],
    "jp": "アイテムは\\nつかえないヨ!",
-   "en": "",
+   "en": "Can't use\\nitems!",
    "notes": "Item cannot be used",
    "cols": 14,
    "rows": 4,
@@ -339,7 +339,7 @@
     "00:9B0F[13]"
    ],
    "jp": "Ⓐだよ!!",
-   "en": "",
+   "en": "Ⓐ now!!",
    "notes": "First-move roulette prompt (shared by msg 13 & 14)",
    "cols": 14,
    "rows": 4,
@@ -362,7 +362,7 @@
     "00:9B0F[15]"
    ],
    "jp": "{cat1} の かち!",
-   "en": "",
+   "en": "{cat1} wins!",
    "notes": "Match/round win prompt (blue cat / P1)",
    "cols": 14,
    "rows": 4,
@@ -385,7 +385,7 @@
     "00:9B0F[14]"
    ],
    "jp": "{cat2} の かち!",
-   "en": "",
+   "en": "{cat2} wins!",
    "notes": "Match/round win prompt (pink cat / P2)",
    "cols": 14,
    "rows": 4,

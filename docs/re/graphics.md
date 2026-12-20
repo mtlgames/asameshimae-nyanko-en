@@ -62,3 +62,18 @@ from rendered VRAM previews and disassembly:
   BG3 chr `VRAM $A000-$BFFF` = raw ROM `0FC000-0FDFFF` (`vramfind.py` on `work/qa/m1`, all 512 tiles found, none in
   the blocks). What loads blocks `020000`/`021D46` (two-player mode? unused?) is open: check with `lzlog.lua` in
   phase 2.
+
+## Redraws (phase 6)
+
+Text drawn by the inserter from `script/*.json` (no redraw needed): G3, G4 menu, G5, G6, G9, G11, G12, G14, G15 HUD
+side/mode, G16, G17, G18. Redrawn as images by `tools/gfx.py` from `gfx/rows.tsv` (English from
+`script/graphics_text.json`, output `gfx/out/<id>.png`, original crop `gfx/orig/<id>.png`, both gitignored since
+they hold original art): G2 `gfx_02`, G4 graffiti `gfx_03`, G7 `gfx_04`, G8 `gfx_05`-`gfx_09`, G10 `gfx_10`, G13
+`gfx_11`, G15 labels `gfx_12`/`gfx_13` (BG2 tiles `1D4..`/`1ED..`, not BG3), G19 `gfx_17` (OBJ sheet `081400`, four
+copies), G20/G21 `gfx_18`-`gfx_22`. Kept Japanese: G1 title logo (D5, `script/keep_jp.txt`). Already Latin: G22-G24
+(`gfx_14`-`gfx_16`, `gfx_23`-`gfx_25`). `tests/test_gfx.py` fails if a Japanese row has neither.
+
+The PPU dumps `gfx/rows.tsv` reads (`work/gfxsrc/<scene>`) come from the original ROM and the phase-2 states:
+`emu.py "rom/Asameshimae Nyanko (Japan).sfc" --out work/gfxsrc/<scene> --state-in work/states/<scene>.mss --frames 4
+--script <skill>/scripts/lua/probes/ppudump.lua` for title, plaza, options, map_s1, roulette, match_s1, win_next,
+lose_retry. `tools/gfxsrc.py DUMP LAYER X Y W H --grid` prints the tile/palette grid under a rect (phase 7 import).

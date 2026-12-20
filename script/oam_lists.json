@@ -18,7 +18,7 @@
     "00:B1E3"
    ],
    "jp": "ひろば",
-   "en": "",
+   "en": "Plaza",
    "notes": "Plaza sign heading (16x16)",
    "records": [
     "58 22 02 30",
@@ -43,7 +43,7 @@
     "00:B1FE(main)"
    ],
    "jp": "ひとりであさにゃん\\nふたりであさにゃん\\nいろいろかえてみる",
-   "en": "",
+   "en": "Play Alone\\nPlay Together\\nChange Things",
    "notes": "Plaza main menu (16x16)",
    "records": [
     "48 46 80 30",
@@ -82,7 +82,7 @@
     "00:B1FE(start)"
    ],
    "jp": "ゲームをはじめる\\nパスワード",
-   "en": "",
+   "en": "Start Game\\nPassword",
    "notes": "Plaza start submenu (16x16)",
    "records": [
     "48 46 e0 30",
@@ -110,7 +110,7 @@
     "00:B156"
    ],
    "jp": "どのねこであそぶ?",
-   "en": "",
+   "en": "Which cat will you be?",
    "notes": "Cat select heading + arrows (16x16)",
    "records": [
     "44 26 40 30",
@@ -157,7 +157,7 @@
     "0F:BE14[0]"
    ],
    "jp": "アメショー",
-   "en": "",
+   "en": "American\\nShorthair",
    "notes": "Cat breed 1: American Shorthair + pattern (16x16)",
    "records": [
     "6c 6a 60 30",
@@ -179,7 +179,7 @@
     "0F:BE14[1]"
    ],
    "jp": "アビ",
-   "en": "",
+   "en": "Abyssinian",
    "notes": "Cat breed 2: Abyssinian + pattern (16x16)",
    "records": [
     "6c 6a 2c 30",
@@ -199,7 +199,7 @@
     "0F:BE14[2]"
    ],
    "jp": "ミケ",
-   "en": "",
+   "en": "Calico",
    "notes": "Cat breed 3: Calico + pattern (16x16)",
    "records": [
     "6c 6a 2e 30",
@@ -219,7 +219,7 @@
     "0F:BE14[3]"
    ],
    "jp": "ペルシャ",
-   "en": "",
+   "en": "Persian",
    "notes": "Cat breed 4: Persian + pattern (16x16)",
    "records": [
     "6c 6a 0c 30",
@@ -267,7 +267,7 @@
     "0F:BE7C[0]"
    ],
    "jp": "さいしょにいるねこの\\nならびかたをきめます",
-   "en": "",
+   "en": "Set the order the\\ncats start in.",
    "notes": "Options desc: cat formation (16x16)",
    "records": [
     "30 90 00 30",
@@ -318,7 +318,7 @@
     "0F:BE7C[1]"
    ],
    "jp": "COMレベル、おんがく、\\nアニメのへんこうをします",
-   "en": "",
+   "en": "Set COM level,\\nmusic and animation.",
    "notes": "Options desc: COM/sound/anim (16x16)",
    "records": [
     "20 88 64 30",
@@ -357,7 +357,7 @@
     "0F:BE86[1]"
    ],
    "jp": "レベル\\nおんがく\\nバトルアニメ",
-   "en": "",
+   "en": "Level\\nMusic\\nAnimation",
    "notes": "Options preview sublabels: COM (8x8)",
    "records": [
     "60 b0 56 31",
@@ -385,7 +385,7 @@
     "0F:BE7C[2]"
    ],
    "jp": "バトル、あそびにいく、ねる\\nなどのせっていをします",
-   "en": "",
+   "en": "Set battles, play,\\nsleep and more.",
    "notes": "Options desc: rules (16x16)",
    "records": [
     "18 88 a4 30",
@@ -424,7 +424,7 @@
     "0F:BE86[2]"
    ],
    "jp": "さきにプレイ\\nバトル\\nあそび・ねる",
-   "en": "",
+   "en": "First Move\\nBattle\\nPlay/Sleep",
    "notes": "Options preview sublabels: rules (8x8)",
    "records": [
     "48 b0 40 31",
@@ -452,7 +452,7 @@
    "box": "oam_opt_desc",
    "ptrs": [],
    "jp": "ゲームでつかうねこの\\nしゅるいをきめます",
-   "en": "",
+   "en": "Choose the kinds of\\ncats in the game.",
    "notes": "Unused options desc: cat breed (16x16)",
    "records": [
     "30 90 48 30",
@@ -486,7 +486,7 @@
     "0F:BE7C[3]"
    ],
    "jp": "ひとりであそぶときの\\nせっていをします",
-   "en": "",
+   "en": "Settings for\\nplaying alone.",
    "notes": "Options desc: 1P settings (16x16)",
    "records": [
     "30 90 c4 30",
@@ -519,7 +519,7 @@
     "0F:BE7C[4]"
    ],
    "jp": "ひろばにもどります",
-   "en": "",
+   "en": "Go back to the Plaza.",
    "notes": "Options desc: return to plaza (16x16)",
    "records": [
     "38 a0 c4 30",
@@ -591,7 +591,7 @@
     "00:B64C"
    ],
    "jp": "レベル\\nおんがく\\nアニメ",
-   "en": "",
+   "en": "Level\\nMusic\\nAnimation",
    "notes": "Options edit heading: COM/music/anim (16x16)",
    "records": [
     "20 90 6a 30",
@@ -616,7 +616,7 @@
     "00:B552"
    ],
    "jp": "さきにプレイ\\nバトル\\nあそび・ねる",
-   "en": "",
+   "en": "First Move\\nBattle\\nPlay/Sleep",
    "notes": "Options edit heading: rules (16x16)",
    "records": [
     "10 90 00 30",
@@ -646,7 +646,7 @@
     "00:B507"
    ],
    "jp": "じぶんはどっち?",
-   "en": "",
+   "en": "Which side are you?",
    "notes": "Options edit heading: which side? (16x16)",
    "records": [
     "40 98 ea 30",
@@ -705,7 +705,7 @@
     "0F:C1D9[2]"
    ],
    "jp": "ふつう",
-   "en": "",
+   "en": "Normal",
    "notes": "Option value: Normal (formation / COM level)",
    "tiles": "4b 50 51"
   },
@@ -719,7 +719,7 @@
     "0F:C1D9[1]"
    ],
    "jp": "まだら",
-   "en": "",
+   "en": "Spotty",
    "notes": "Option value: Spotted (formation)",
    "tiles": "49 6e 42"
   },
@@ -733,7 +733,7 @@
     "0F:C1D9[3]"
    ],
    "jp": "おりこう",
-   "en": "",
+   "en": "Smart",
    "notes": "Option value: Smart (COM level)",
    "tiles": "5a 62 52 51"
   },
@@ -747,7 +747,7 @@
     "0F:C1D9[4]"
    ],
    "jp": "てんさい",
-   "en": "",
+   "en": "Genius",
    "notes": "Option value: Genius (COM level)",
    "tiles": "4f 5b 40 45"
   },
@@ -761,7 +761,7 @@
     "0F:C1D9[5]"
    ],
    "jp": "きく",
-   "en": "",
+   "en": "On",
    "notes": "Option value: On / Listen (music)",
    "tiles": "47 30 5c"
   },
@@ -775,7 +775,7 @@
     "0F:C1D9[6]"
    ],
    "jp": "きかない",
-   "en": "",
+   "en": "Off",
    "notes": "Option value: Off / Mute (music)",
    "tiles": "47 44 41 45"
   },
@@ -789,7 +789,7 @@
     "0F:C1D9[7]"
    ],
    "jp": "みる",
-   "en": "",
+   "en": "On",
    "notes": "Option value: On / Watch (battle anim)",
    "tiles": "64 30 46"
   },
@@ -803,7 +803,7 @@
     "0F:C1D9[8]"
    ],
    "jp": "みない",
-   "en": "",
+   "en": "Off",
    "notes": "Option value: Off / Skip (battle anim)",
    "tiles": "64 41 45"
   },
@@ -818,7 +818,7 @@
     "0F:C1D9[15]"
    ],
    "jp": "する",
-   "en": "",
+   "en": "On",
    "notes": "Option value: Yes / On (battle / play&sleep)",
    "tiles": "4a 30 46"
   },
@@ -833,7 +833,7 @@
     "0F:C1D9[16]"
    ],
    "jp": "しない",
-   "en": "",
+   "en": "Off",
    "notes": "Option value: No / Off (battle / play&sleep)",
    "tiles": "34 41 45"
   },
@@ -848,7 +848,7 @@
     "0F:C1D9[12]"
    ],
    "jp": "ランダム",
-   "en": "",
+   "en": "Random",
    "notes": "Option value: Random (first player / color)",
    "tiles": "63 53 54 4e"
   },
@@ -863,7 +863,7 @@
     "0F:C1D9[17]"
    ],
    "jp": "あお",
-   "en": "",
+   "en": "Blue",
    "notes": "Option value: Blue (1P color)",
    "tiles": "65 30 5a"
   },
@@ -878,7 +878,7 @@
     "0F:C1D9[18]"
    ],
    "jp": "あか",
-   "en": "",
+   "en": "Red",
    "notes": "Option value: Red (1P color)",
    "tiles": "65 30 44"
   }

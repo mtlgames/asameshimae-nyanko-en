@@ -9,7 +9,7 @@
    "format": "graphics",
    "box": "gfx_title",
    "jp": "あさめしまえにゃんこ",
-   "en": "",
+   "en": "Asameshimae Nyanko",
    "notes": "G1: Title logo (BG, raw bank 09; keep/translate per D5)"
   },
   {
@@ -19,7 +19,7 @@
    "format": "graphics",
    "box": "gfx_title_prompt",
    "jp": "スタートボタンをおして!!",
-   "en": "",
+   "en": "Press Start!!",
    "notes": "G2: Title prompt (BG, raw bank 09)"
   },
   {
@@ -29,7 +29,7 @@
    "format": "graphics",
    "box": "gfx_plaza_bg",
    "jp": "デスにゃんこ",
-   "en": "",
+   "en": "Death\\nKitty",
    "notes": "Plaza/cats/password BG2 fence graffiti (LZ 053583)"
   },
   {
@@ -39,7 +39,7 @@
    "format": "graphics",
    "box": "gfx_opt_heading",
    "jp": "いろいろえらんでネ!!",
-   "en": "",
+   "en": "Pick Your Settings!!",
    "notes": "G7: Options heading on BG1 (LZ 053583)"
   },
   {
@@ -49,7 +49,7 @@
    "format": "graphics",
    "box": "gfx_opt_btn",
    "jp": "ねこのならび",
-   "en": "",
+   "en": "Cat Lineup",
    "notes": "G8: Options button 1 on BG1 (LZ 053583)"
   },
   {
@@ -59,7 +59,7 @@
    "format": "graphics",
    "box": "gfx_opt_btn",
    "jp": "ルール",
-   "en": "",
+   "en": "Rules",
    "notes": "G8: Options button 2 on BG1 (LZ 053583)"
   },
   {
@@ -69,7 +69,7 @@
    "format": "graphics",
    "box": "gfx_opt_btn",
    "jp": "コンピューター",
-   "en": "",
+   "en": "Computer",
    "notes": "G8: Options button 3 on BG1 (LZ 053583)"
   },
   {
@@ -79,7 +79,7 @@
    "format": "graphics",
    "box": "gfx_opt_btn",
    "jp": "ひとりであそぶ",
-   "en": "",
+   "en": "Solo Play",
    "notes": "G8: Options button 4 on BG1 (LZ 053583)"
   },
   {
@@ -89,7 +89,7 @@
    "format": "graphics",
    "box": "gfx_opt_btn",
    "jp": "ひろばにもどる",
-   "en": "",
+   "en": "Back to Plaza",
    "notes": "G8: Options button 5 on BG1 (LZ 053583)"
   },
   {
@@ -99,7 +99,7 @@
    "format": "graphics",
    "box": "gfx_map_banner",
    "jp": "ブレックファウス島",
-   "en": "",
+   "en": "Breakfast Island",
    "notes": "G10: Island map banner on BG1 (LZ 06BA4E)"
   },
   {
@@ -109,7 +109,7 @@
    "format": "graphics",
    "box": "gfx_match_hud",
    "jp": "せんこうは",
-   "en": "",
+   "en": "First Move:",
    "notes": "G13: First-move roulette heading (BG3 2bpp)"
   },
   {
@@ -119,7 +119,7 @@
    "format": "graphics",
    "box": "gfx_match_hud",
    "jp": "あお",
-   "en": "",
+   "en": "Blue",
    "notes": "G15: Match HUD left label (BG3 2bpp)"
   },
   {
@@ -129,7 +129,7 @@
    "format": "graphics",
    "box": "gfx_match_hud",
    "jp": "あか",
-   "en": "",
+   "en": "Red",
    "notes": "G15: Match HUD right label (BG3 2bpp)"
   },
   {
@@ -169,7 +169,7 @@
    "format": "graphics",
    "box": "gfx_cat_prop",
    "jp": "外出中",
-   "en": "",
+   "en": "Out",
    "notes": "G19: Cat sprite prop sign (4 copies: 080000, 088000, 090000, 098000)"
   },
   {
@@ -179,7 +179,7 @@
    "format": "graphics",
    "box": "gfx_result_heading",
    "jp": "つぎも ガンバレ!",
-   "en": "",
+   "en": "Keep It Up\\nNext Stage!",
    "notes": "G20: 1P win screen heading on BG1 (LZ 063B33)"
   },
   {
@@ -189,7 +189,7 @@
    "format": "graphics",
    "box": "gfx_password_heading",
    "jp": "パスワード だよ!!",
-   "en": "",
+   "en": "Password!!",
    "notes": "G20: Password wooden sign heading on BG2 (LZ 063B33)"
   },
   {
@@ -199,7 +199,7 @@
    "format": "graphics",
    "box": "gfx_result_heading",
    "jp": "もういっかい\\nチャレンジする?",
-   "en": "",
+   "en": "Want to Try\\nAgain?",
    "notes": "G20: 1P lose screen heading on BG1 (LZ 063B33)"
   },
   {
@@ -209,7 +209,7 @@
    "format": "graphics",
    "box": "gfx_result_btn",
    "jp": "もういっかい",
-   "en": "",
+   "en": "Retry",
    "notes": "G20: Lose screen Retry button on BG1 (LZ 063B33)"
   },
   {
@@ -219,7 +219,7 @@
    "format": "graphics",
    "box": "gfx_result_btn",
    "jp": "やめる",
-   "en": "",
+   "en": "Quit",
    "notes": "G20: Lose screen Quit button on BG1 (LZ 063B33)"
   },
   {

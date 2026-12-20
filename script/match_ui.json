@@ -33,7 +33,7 @@
     "00:FB2B/FB37"
    ],
    "jp": "{cat}のかち",
-   "en": "",
+   "en": "{cat} Wins",
    "notes": "Set result banner (win; DMA'd to VRAM $1960)",
    "cols": 32,
    "rows": 6,
@@ -56,7 +56,7 @@
     "00:FB43"
    ],
    "jp": "ひきわけ",
-   "en": "",
+   "en": "Draw",
    "notes": "Set result banner (draw; DMA'd to VRAM $1960)",
    "cols": 32,
    "rows": 6,
@@ -95,7 +95,7 @@
     "01:9228[0]"
    ],
    "jp": "あおネコ",
-   "en": "",
+   "en": "Blue Cat",
    "notes": "First-move roulette side label (blue cat)",
    "cols": 8,
    "rows": 2,
@@ -114,7 +114,7 @@
     "01:9228[1]"
    ],
    "jp": "あかネコ",
-   "en": "",
+   "en": "Red Cat",
    "notes": "First-move roulette side label (red cat)",
    "cols": 8,
    "rows": 2,
@@ -133,7 +133,7 @@
     "01:9218[0]"
    ],
    "jp": "ⓍⓎⒷを\\nえらんで!",
-   "en": "",
+   "en": "ⓍⓎⒷ\\nChoose!",
    "notes": "Battle prompt: choose X/Y/B",
    "cols": 8,
    "rows": 4,
@@ -154,7 +154,7 @@
     "01:9218[1]"
    ],
    "jp": "せーの!!",
-   "en": "",
+   "en": "Ready!!",
    "notes": "Battle countdown: Ready...",
    "cols": 8,
    "rows": 4,
@@ -175,7 +175,7 @@
     "01:9218[2]"
    ],
    "jp": "せーの!!\\nバトル!!",
-   "en": "",
+   "en": "Ready!!\\nBattle!!",
    "notes": "Battle start: Battle!!",
    "cols": 8,
    "rows": 4,
@@ -196,7 +196,7 @@
     "01:9218[3]"
    ],
    "jp": "{cat1} の かち!",
-   "en": "",
+   "en": "{cat1} wins!",
    "notes": "Battle round win (blue cat / P1)",
    "cols": 8,
    "rows": 4,
@@ -217,7 +217,7 @@
     "01:9218[4]"
    ],
    "jp": "{cat2} の かち!",
-   "en": "",
+   "en": "{cat2} wins!",
    "notes": "Battle round win (pink cat / P2)",
    "cols": 8,
    "rows": 4,
@@ -238,7 +238,7 @@
     "01:9218[5]"
    ],
    "jp": "{cat1} の\\nしょうり!",
-   "en": "",
+   "en": "{cat1} has\\nwon!",
    "notes": "Battle final victory (blue cat / P1)",
    "cols": 8,
    "rows": 4,
@@ -259,7 +259,7 @@
     "01:9218[6]"
    ],
    "jp": "{cat2} の\\nしょうり!",
-   "en": "",
+   "en": "{cat2} has\\nwon!",
    "notes": "Battle final victory (pink cat / P2)",
    "cols": 8,
    "rows": 4,
@@ -280,7 +280,7 @@
     "01:9218[7]"
    ],
    "jp": "ひきわけ!\\nもういっかい",
-   "en": "",
+   "en": "Draw!\\nOne more\\ntime!",
    "notes": "Battle tie: rematch!",
    "cols": 8,
    "rows": 4,
@@ -322,7 +322,7 @@
     "00:F6A4"
    ],
    "jp": "ゲームをやめる?\\nはい いいえ",
-   "en": "",
+   "en": "Quit the game?\\nYes No",
    "notes": "Select quit confirmation box (32x6)",
    "cols": 32,
    "rows": 6,
@@ -398,7 +398,7 @@
     "00:FE3F"
    ],
    "jp": "Ⓧねこパンチ\\nⓎねこキック\\nⒷねこっとび",
-   "en": "",
+   "en": "ⓍCat Punch\\nⓎCat Kick\\nⒷCat Leap",
    "notes": "Battle BG3 top 7 rows: speech bubble frame + X/Y/B move list",
    "cols": 32,
    "rows": 7,
@@ -438,7 +438,7 @@
     "00:F0E7"
    ],
    "jp": "セット\\nバトル",
-   "en": "",
+   "en": "Set\\nBattle",
    "notes": "Match HUD mode plate: Set active / Battle dim (00:F0E7)",
    "cols": 4,
    "rows": 4,
@@ -459,7 +459,7 @@
     "00:F0D9"
    ],
    "jp": "セット\\nバトル",
-   "en": "",
+   "en": "Set\\nBattle",
    "notes": "Match HUD mode plate: Set dim / Battle active (00:F0D9)",
    "cols": 4,
    "rows": 4,

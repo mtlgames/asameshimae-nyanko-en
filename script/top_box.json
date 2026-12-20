@@ -18,7 +18,7 @@
     "00:9B2F[0]"
    ],
    "jp": "{cat1} は {item} を\\nてにいれた!",
-   "en": "",
+   "en": "{cat1} {item}\\nGot it!",
    "notes": "Item pickup message (blue cat / P1; item name inserted at +$60)",
    "cols": 14,
    "rows": 4,
@@ -40,7 +40,7 @@
     "00:9B37[0]"
    ],
    "jp": "{cat2} は {item} を\\nてにいれた!",
-   "en": "",
+   "en": "{cat2} {item}\\nGot it!",
    "notes": "Item pickup message (pink cat / P2; item name inserted at +$60)",
    "cols": 14,
    "rows": 4,
@@ -63,7 +63,7 @@
     "00:9B37[1]"
    ],
    "jp": "どのネコにつかう?",
-   "en": "",
+   "en": "Use it on\\nwhich cat?",
    "notes": "Item target prompt",
    "cols": 14,
    "rows": 4,
@@ -86,7 +86,7 @@
     "00:9B37[2]"
    ],
    "jp": "そこには\\nつかえないヨ!",
-   "en": "",
+   "en": "Can't use it\\nthere!",
    "notes": "Cannot use item on that target",
    "cols": 14,
    "rows": 4,
@@ -109,7 +109,7 @@
     "00:9B37[3]"
    ],
    "jp": "いまは\\nつかえないヨ!",
-   "en": "",
+   "en": "Can't use it\\nright now!",
    "notes": "Cannot use item right now",
    "cols": 14,
    "rows": 4,
@@ -131,7 +131,7 @@
     "00:9B3F[0]"
    ],
    "jp": "【かつおぶし】\\nネコをおこしたり\\nネコをよびもどす",
-   "en": "",
+   "en": "Dried Bonito\\nWakes a cat\\nor calls\\nit back.",
    "notes": "Item description 0 (Dried Bonito)",
    "cols": 14,
    "rows": 4,
@@ -153,7 +153,7 @@
     "00:9B3F[1]"
    ],
    "jp": "【スーパーボール】\\nネコを\\nあそびにいかせる",
-   "en": "",
+   "en": "Super Ball\\nSends a\\ncat out\\nto play.",
    "notes": "Item description 1 (Super Ball)",
    "cols": 14,
    "rows": 4,
@@ -175,7 +175,7 @@
     "00:9B3F[2]"
    ],
    "jp": "【ふわふわマット】\\nネコをねむらせる",
-   "en": "",
+   "en": "Fluffy Mat\\nPuts a cat\\nto sleep.",
    "notes": "Item description 2 (Fluffy Mat)",
    "cols": 14,
    "rows": 4,
@@ -197,7 +197,7 @@
     "00:9B3F[3]"
    ],
    "jp": "【さかなのほね】\\nバトルを\\nされなくなる",
-   "en": "",
+   "en": "Fish Bone\\nYour cat\\ncan't be\\nbattled.",
    "notes": "Item description 3 (Fish Bone)",
    "cols": 14,
    "rows": 4,
@@ -219,7 +219,7 @@
     "00:9B3F[4]"
    ],
    "jp": "【ネコかん】\\nバトルに\\nぜったいかてる",
-   "en": "",
+   "en": "Cat Food\\nWin a battle\\nfor sure!",
    "notes": "Item description 4 (Cat Food)",
    "cols": 14,
    "rows": 4,
@@ -241,7 +241,7 @@
     "00:9B3F[5]"
    ],
    "jp": "【マタタビ】\\nあいてのネコを\\nなかまにする",
-   "en": "",
+   "en": "Catnip\\nWins over a\\nrival cat.",
    "notes": "Item description 5 (Catnip)",
    "cols": 14,
    "rows": 4,
@@ -263,7 +263,7 @@
     "00:9B4B[0]"
    ],
    "jp": "かつお\\nぶし",
-   "en": "",
+   "en": "Dried\\nBonito",
    "notes": "Item pickup name 1 (Dried Bonito)",
    "cols": 4,
    "rows": 2,
@@ -282,7 +282,7 @@
     "00:9B4B[1]"
    ],
    "jp": "スーパー\\nボール",
-   "en": "",
+   "en": "Super\\nBall",
    "notes": "Item pickup name 2 (Super Ball)",
    "cols": 4,
    "rows": 2,
@@ -301,7 +301,7 @@
     "00:9B4B[2]"
    ],
    "jp": "ふわふわ\\nマット",
-   "en": "",
+   "en": "Fluffy\\nMat",
    "notes": "Item pickup name 3 (Fluffy Mat)",
    "cols": 4,
    "rows": 2,
@@ -320,7 +320,7 @@
     "00:9B4B[3]"
    ],
    "jp": "さかなの\\nほね",
-   "en": "",
+   "en": "Fish\\nBone",
    "notes": "Item pickup name 4 (Fish Bone)",
    "cols": 4,
    "rows": 2,
@@ -339,7 +339,7 @@
     "00:9B4B[4]"
    ],
    "jp": "ネコかん",
-   "en": "",
+   "en": "Cat\\nFood",
    "notes": "Item pickup name 5 (Cat Food)",
    "cols": 4,
    "rows": 2,
@@ -358,7 +358,7 @@
     "00:9B4B[5]"
    ],
    "jp": "マタタビ",
-   "en": "",
+   "en": "Catnip",
    "notes": "Item pickup name 6 (Catnip)",
    "cols": 4,
    "rows": 2,
@@ -377,7 +377,7 @@
     "00:9B4B[6]"
    ],
    "jp": "スズつき\\nくびわ",
-   "en": "",
+   "en": "Bell\\nCollar",
    "notes": "Item pickup name 7 (Bell Collar)",
    "cols": 4,
    "rows": 2,
