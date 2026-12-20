@@ -11,4 +11,7 @@ if not os.path.isfile(os.path.join(SKILL, "SKILL.md")):
 SCRIPTS = os.path.join(SKILL, "scripts")
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:  # `skill.py doctor.py ARGS` runs a skill script: no $(...), so checks work in cmd.exe too
+        import subprocess
+        sys.exit(subprocess.run([sys.executable, "-X", "utf8", os.path.join(SCRIPTS, sys.argv[1]), *sys.argv[2:]]).returncode)
     print(SKILL.replace("\\", "/"))
