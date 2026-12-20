@@ -39,3 +39,22 @@ Known from `tools/debug/lzlog.lua` (logs every call with source and destination)
 | `078000` | `038000` | `$8200` | match screen |
 
 Full ROM scan for valid blocks: see the block list in `docs/re/graphics.md`.
+
+## Identity build (phase 3)
+
+**verified** (`tests/test_identity.py`): `tools/rompack.py unpack` decompresses all 20 blocks (flag byte 0 in
+every one) to `blocks/<OFFSET>.bin`, keeps the packed bytes in `.lz`, and splits every remaining ROM byte into
+`raw/<OFFSET>.dat` segments (segments tile the 1 MiB ROM with no gaps). `repack` reuses a block's `.lz` verbatim
+while the stored `.bin` still decompresses from it, and recompresses an edited `.bin` with `tools/lz.py`;
+with no edits the rebuilt ROM is byte-identical (`sha1 da6ac0d2c305c6c6fb8ab281560d2cf65648f048`).
+
+Original packer vs `lz.compress` (**verified** by re-encoding every block's token stream to the exact original
+bytes): the game's packer is a greedy match chooser (minimise encoded bits/byte, nearest distance on ties) over
+all earlier positions, not an optimal parser (on `020000` its tail costs 4 bits more than a valid greedy
+alternative). `lz.compress` uses a 2-byte hash chain (32 recent positions) with the same ratio rule; it is
+valid on every block but only 4 of 20 blocks (`021D46`, `038000`, `058000`, `063B33`) come out identical to the
+original packed bytes, and 15 more differ in 35 match choices total (mostly long zero runs / equal cost
+candidates). Block `028BCC` is a degenerate valid stream (the bit stream is all zero bits: literal byte followed
+by match(1,1) dist 1 over the whole block); it is not recompressed until edited, and then only through
+`lz.compress`. Not a real block? It decodes to tile data and sits in the scanned list; never seen loaded by a
+scene (`docs/status.md` open gaps).

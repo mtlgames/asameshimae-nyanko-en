@@ -125,38 +125,69 @@ class BitW:
                 self.bit(v >> i & 1)
 
 
-def compress(data, planar=False):
-    """Greedy LZ in the game's format. planar=True stores 4bpp planar tiles packed (header flag 1)."""
+# Bits used by one number code: 1 for 1; 3 for 2-3; 5 for 4-7; 2*bitlen-1 above.
+VC = [0] * 0x10000
+for _i in range(1, 0x10000):
+    _bl = _i.bit_length()
+    VC[_i] = 1 if _i == 1 else (3 if _bl == 2 else (5 if _bl == 3 else 2 * _bl - 1))
+del _i, _bl
+
+
+def compress(data, planar=False, max_chain=32):
+    """Greedy LZ in the game's format (valid, close to the game's ratio heuristic; not always
+    byte-identical to the original packer, see docs/re/compression.md).
+    planar=True stores 4bpp planar tiles packed (header flag 1)."""
     raw = from_planar(data) if planar else bytes(data)
     n = len(raw)
     assert 0 < n <= 0xFFFF
     lits, bw = bytearray(), BitW()
-    pos, run = 0, []  # run: literal bytes pending
+    hist = {}  # 2-byte key (or 1-byte key at the last position) -> recent positions
 
-    def best(p):
-        bl, bd = 0, 0
-        lo = max(0, p - 0x2000)
-        for s in range(p - 1, lo - 1, -1):
-            if raw[s] != raw[p]:
-                continue
-            ln = 0
-            while p + ln < n and raw[s + ln] == raw[p + ln]:
+    def key(p):
+        return (raw[p] << 8 | raw[p + 1]) if p + 1 < n else 0x10000 | raw[p]
+
+    def add(p):
+        k = key(p)
+        lst = hist.get(k)
+        if lst is None:
+            hist[k] = [p]
+        else:
+            lst.append(p)
+            if len(lst) > max_chain:
+                del lst[0]
+
+    def best_at(p):
+        lst = hist.get(key(p))
+        if not lst:
+            return 0, 0
+        maxl = n - p
+        best_len = best_dist = 0
+        best_rate = 9.0
+        for s in reversed(lst):
+            d = p - s
+            ln = 1
+            lim = min(maxl, n - s)
+            while ln < lim and raw[s + ln] == raw[p + ln]:
                 ln += 1
-            if ln > bl:
-                bl, bd = ln, p - s
-                if ln >= 64:
-                    break
-        return bl, bd
+            c = VC[d] + VC[ln]
+            if c <= 8 * ln:
+                rate = c / ln
+                if rate < best_rate - 1e-12 or (abs(rate - best_rate) <= 1e-12 and d < best_dist):
+                    best_rate, best_len, best_dist = rate, ln, d
+            if ln == maxl:
+                break
+        return best_dist, best_len
 
-    matches = []
+    pos = 0
     while pos < n:
-        # literal run: at least one byte, then until a match of >= 3 (or end)
         start = pos
+        add(pos)
         pos += 1
         while pos < n:
-            ln, _ = best(pos)
-            if ln >= 3:
+            dist, ln = best_at(pos)
+            if ln:
                 break
+            add(pos)
             pos += 1
         bw.val(pos - start)
         lits += raw[start:pos]
@@ -164,13 +195,13 @@ def compress(data, planar=False):
             break
         matches = []
         while pos < n:
-            ln, dist = best(pos)
-            if ln < 3:
+            dist, ln = best_at(pos)
+            if not ln:
                 break
             matches.append((dist, ln))
+            for q in range(pos, pos + ln):
+                add(q)
             pos += ln
-        if pos >= n and not matches:
-            break
         bw.val(len(matches))
         for dist, ln in matches:
             bw.val(dist), bw.val(ln)
