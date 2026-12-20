@@ -1,0 +1,256 @@
+{
+ "source": "graphics_survey",
+ "ranges": [],
+ "entries": [
+  {
+   "id": "gfx_01_title_logo",
+   "addr": "rom:04CD71",
+   "file_off": "rom:04CD71",
+   "format": "graphics",
+   "box": "gfx_title",
+   "jp": "あさめしまえにゃんこ",
+   "en": "",
+   "notes": "G1: Title logo (BG, raw bank 09; keep/translate per D5)"
+  },
+  {
+   "id": "gfx_02_title_prompt",
+   "addr": "rom:04F000",
+   "file_off": "rom:04F000",
+   "format": "graphics",
+   "box": "gfx_title_prompt",
+   "jp": "スタートボタンをおして!!",
+   "en": "",
+   "notes": "G2: Title prompt (BG, raw bank 09)"
+  },
+  {
+   "id": "gfx_03_plaza_graffiti",
+   "addr": "block:053583+2800",
+   "file_off": "block:053583+2800",
+   "format": "graphics",
+   "box": "gfx_plaza_bg",
+   "jp": "デスにゃんこ",
+   "en": "",
+   "notes": "Plaza/cats/password BG2 fence graffiti (LZ 053583)"
+  },
+  {
+   "id": "gfx_04_opt_heading",
+   "addr": "block:053583+2000",
+   "file_off": "block:053583+2000",
+   "format": "graphics",
+   "box": "gfx_opt_heading",
+   "jp": "いろいろえらんでネ!!",
+   "en": "",
+   "notes": "G7: Options heading on BG1 (LZ 053583)"
+  },
+  {
+   "id": "gfx_05_opt_btn_order",
+   "addr": "block:053583+2000",
+   "file_off": "block:053583+2000",
+   "format": "graphics",
+   "box": "gfx_opt_btn",
+   "jp": "ねこのならび",
+   "en": "",
+   "notes": "G8: Options button 1 on BG1 (LZ 053583)"
+  },
+  {
+   "id": "gfx_06_opt_btn_rules",
+   "addr": "block:053583+2000",
+   "file_off": "block:053583+2000",
+   "format": "graphics",
+   "box": "gfx_opt_btn",
+   "jp": "ルール",
+   "en": "",
+   "notes": "G8: Options button 2 on BG1 (LZ 053583)"
+  },
+  {
+   "id": "gfx_07_opt_btn_com",
+   "addr": "block:053583+2000",
+   "file_off": "block:053583+2000",
+   "format": "graphics",
+   "box": "gfx_opt_btn",
+   "jp": "コンピューター",
+   "en": "",
+   "notes": "G8: Options button 3 on BG1 (LZ 053583)"
+  },
+  {
+   "id": "gfx_08_opt_btn_solo",
+   "addr": "block:053583+2000",
+   "file_off": "block:053583+2000",
+   "format": "graphics",
+   "box": "gfx_opt_btn",
+   "jp": "ひとりであそぶ",
+   "en": "",
+   "notes": "G8: Options button 4 on BG1 (LZ 053583)"
+  },
+  {
+   "id": "gfx_09_opt_btn_return",
+   "addr": "block:053583+2000",
+   "file_off": "block:053583+2000",
+   "format": "graphics",
+   "box": "gfx_opt_btn",
+   "jp": "ひろばにもどる",
+   "en": "",
+   "notes": "G8: Options button 5 on BG1 (LZ 053583)"
+  },
+  {
+   "id": "gfx_10_map_banner",
+   "addr": "block:06BA4E+6000",
+   "file_off": "block:06BA4E+6000",
+   "format": "graphics",
+   "box": "gfx_map_banner",
+   "jp": "ブレックファウス島",
+   "en": "",
+   "notes": "G10: Island map banner on BG1 (LZ 06BA4E)"
+  },
+  {
+   "id": "gfx_11_hud_first_move",
+   "addr": "rom:0FC000",
+   "file_off": "rom:0FC000",
+   "format": "graphics",
+   "box": "gfx_match_hud",
+   "jp": "せんこうは",
+   "en": "",
+   "notes": "G13: First-move roulette heading (BG3 2bpp)"
+  },
+  {
+   "id": "gfx_12_hud_blue",
+   "addr": "rom:0FC000",
+   "file_off": "rom:0FC000",
+   "format": "graphics",
+   "box": "gfx_match_hud",
+   "jp": "あお",
+   "en": "",
+   "notes": "G15: Match HUD left label (BG3 2bpp)"
+  },
+  {
+   "id": "gfx_13_hud_red",
+   "addr": "rom:0FC000",
+   "file_off": "rom:0FC000",
+   "format": "graphics",
+   "box": "gfx_match_hud",
+   "jp": "あか",
+   "en": "",
+   "notes": "G15: Match HUD right label (BG3 2bpp)"
+  },
+  {
+   "id": "gfx_14_hud_time",
+   "addr": "rom:0FC000",
+   "file_off": "rom:0FC000",
+   "format": "graphics",
+   "box": "gfx_match_hud",
+   "jp": "TIME",
+   "en": "TIME",
+   "notes": "G15: Match HUD clock label (already English)"
+  },
+  {
+   "id": "gfx_15_hud_point",
+   "addr": "rom:0FC000",
+   "file_off": "rom:0FC000",
+   "format": "graphics",
+   "box": "gfx_match_hud",
+   "jp": "POINT",
+   "en": "POINT",
+   "notes": "G15: Match HUD score label (already English)"
+  },
+  {
+   "id": "gfx_16_hud_item",
+   "addr": "rom:0FC000",
+   "file_off": "rom:0FC000",
+   "format": "graphics",
+   "box": "gfx_match_hud",
+   "jp": "ITEM",
+   "en": "ITEM",
+   "notes": "G16: Match HUD item label (already English)"
+  },
+  {
+   "id": "gfx_17_cat_out_sign",
+   "addr": "rom:080000",
+   "file_off": "rom:080000",
+   "format": "graphics",
+   "box": "gfx_cat_prop",
+   "jp": "外出中",
+   "en": "",
+   "notes": "G19: Cat sprite prop sign (4 copies: 080000, 088000, 090000, 098000)"
+  },
+  {
+   "id": "gfx_18_win_next_heading",
+   "addr": "block:063B33+7800",
+   "file_off": "block:063B33+7800",
+   "format": "graphics",
+   "box": "gfx_result_heading",
+   "jp": "つぎも ガンバレ!",
+   "en": "",
+   "notes": "G20: 1P win screen heading on BG1 (LZ 063B33)"
+  },
+  {
+   "id": "gfx_19_password_heading",
+   "addr": "block:063B33+6800",
+   "file_off": "block:063B33+6800",
+   "format": "graphics",
+   "box": "gfx_password_heading",
+   "jp": "パスワード だよ!!",
+   "en": "",
+   "notes": "G20: Password wooden sign heading on BG2 (LZ 063B33)"
+  },
+  {
+   "id": "gfx_20_lose_retry_heading",
+   "addr": "block:063B33+7000",
+   "file_off": "block:063B33+7000",
+   "format": "graphics",
+   "box": "gfx_result_heading",
+   "jp": "もういっかい\\nチャレンジする?",
+   "en": "",
+   "notes": "G20: 1P lose screen heading on BG1 (LZ 063B33)"
+  },
+  {
+   "id": "gfx_21_lose_btn_retry",
+   "addr": "block:063B33+7000",
+   "file_off": "block:063B33+7000",
+   "format": "graphics",
+   "box": "gfx_result_btn",
+   "jp": "もういっかい",
+   "en": "",
+   "notes": "G20: Lose screen Retry button on BG1 (LZ 063B33)"
+  },
+  {
+   "id": "gfx_22_lose_btn_quit",
+   "addr": "block:063B33+7000",
+   "file_off": "block:063B33+7000",
+   "format": "graphics",
+   "box": "gfx_result_btn",
+   "jp": "やめる",
+   "en": "",
+   "notes": "G20: Lose screen Quit button on BG1 (LZ 063B33)"
+  },
+  {
+   "id": "gfx_23_copyright_aps",
+   "addr": "rom:047751",
+   "file_off": "rom:047751",
+   "format": "graphics",
+   "box": "gfx_copyright",
+   "jp": "© A.P.S.・J-FORCE",
+   "en": "© A.P.S. · J-FORCE",
+   "notes": "G23: Copyright line 1 (already English/Latin)"
+  },
+  {
+   "id": "gfx_24_copyright_zamuse",
+   "addr": "rom:047751",
+   "file_off": "rom:047751",
+   "format": "graphics",
+   "box": "gfx_copyright",
+   "jp": "© ZAMUSE 1994",
+   "en": "© ZAMUSE 1994",
+   "notes": "G23: Copyright line 2 (already English/Latin)"
+  },
+  {
+   "id": "gfx_25_logos",
+   "addr": "block:00B954",
+   "file_off": "block:00B954",
+   "format": "graphics",
+   "box": "gfx_logos",
+   "jp": "ZAMUSE / J-FORCE",
+   "en": "ZAMUSE / J-FORCE",
+   "notes": "G24: Boot logos (already English/Latin)"
+  }
+ ]
+}

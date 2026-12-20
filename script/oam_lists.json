@@ -1,0 +1,886 @@
+{
+ "source": "rom",
+ "ranges": [
+  {
+   "start": "07BD24",
+   "end": "07C237",
+   "cpu": "0F:BD24..C236"
+  }
+ ],
+ "entries": [
+  {
+   "id": "oam_plaza_title",
+   "addr": "0F:BD24",
+   "file_off": "07BD24",
+   "format": "oam_list",
+   "box": "oam_plaza_title",
+   "ptrs": [
+    "00:B1E3"
+   ],
+   "jp": "ひろば",
+   "en": "",
+   "notes": "Plaza sign heading (16x16)",
+   "records": [
+    "58 22 02 30",
+    "68 22 04 30",
+    "78 22 06 30",
+    "88 22 08 30",
+    "98 22 0a 30",
+    "58 32 22 30",
+    "68 32 24 30",
+    "78 32 26 30",
+    "88 32 28 30",
+    "98 32 2a 30"
+   ]
+  },
+  {
+   "id": "oam_plaza_main",
+   "addr": "0F:BD4D",
+   "file_off": "07BD4D",
+   "format": "oam_list",
+   "box": "oam_plaza_menu",
+   "ptrs": [
+    "00:B1FE(main)"
+   ],
+   "jp": "ひとりであさにゃん\\nふたりであさにゃん\\nいろいろかえてみる",
+   "en": "",
+   "notes": "Plaza main menu (16x16)",
+   "records": [
+    "48 46 80 30",
+    "58 46 82 30",
+    "68 46 84 30",
+    "78 46 86 30",
+    "88 46 88 30",
+    "98 46 8a 30",
+    "a8 46 8c 30",
+    "b8 46 8e 30",
+    "48 66 a0 30",
+    "58 66 a2 30",
+    "68 66 a4 30",
+    "78 66 86 30",
+    "88 66 88 30",
+    "98 66 8a 30",
+    "a8 66 8c 30",
+    "b8 66 8e 30",
+    "48 86 c0 30",
+    "58 86 c2 30",
+    "68 86 c4 30",
+    "78 86 c6 30",
+    "88 86 c8 30",
+    "98 86 ca 30",
+    "a8 86 cc 30",
+    "b8 86 ce 30"
+   ]
+  },
+  {
+   "id": "oam_plaza_start",
+   "addr": "0F:BDAE",
+   "file_off": "07BDAE",
+   "format": "oam_list",
+   "box": "oam_plaza_menu",
+   "ptrs": [
+    "00:B1FE(start)"
+   ],
+   "jp": "ゲームをはじめる\\nパスワード",
+   "en": "",
+   "notes": "Plaza start submenu (16x16)",
+   "records": [
+    "48 46 e0 30",
+    "58 46 e2 30",
+    "68 46 e4 30",
+    "78 46 e6 30",
+    "88 46 e8 30",
+    "98 46 ea 30",
+    "a8 46 ec 30",
+    "b8 46 ee 30",
+    "48 66 a6 30",
+    "58 66 a8 30",
+    "68 66 aa 30",
+    "78 66 ac 30",
+    "88 66 ae 30"
+   ]
+  },
+  {
+   "id": "oam_cats_heading",
+   "addr": "0F:BDE3",
+   "file_off": "07BDE3",
+   "format": "oam_list",
+   "box": "oam_cats_heading",
+   "ptrs": [
+    "00:B156"
+   ],
+   "jp": "どのねこであそぶ?",
+   "en": "",
+   "notes": "Cat select heading + arrows (16x16)",
+   "records": [
+    "44 26 40 30",
+    "54 26 42 30",
+    "64 26 44 30",
+    "74 26 46 30",
+    "84 26 48 30",
+    "94 26 4a 30",
+    "a4 26 4c 30",
+    "b4 26 4e 30",
+    "38 66 20 30",
+    "ba 66 20 30",
+    "38 46 66 b0",
+    "38 86 66 30"
+   ]
+  },
+  {
+   "id": "data_0F_BE14_ptrs",
+   "addr": "0F:BE14",
+   "file_off": "07BE14",
+   "format": "ptr_table",
+   "non_text": true,
+   "box": "data",
+   "ptrs": [
+    "00:B1.."
+   ],
+   "jp": "",
+   "en": "",
+   "notes": "4 pointers to cat breed OAM lists",
+   "ptrs_raw": [
+    "BE1C",
+    "BE39",
+    "BE4E",
+    "BE63"
+   ]
+  },
+  {
+   "id": "oam_breed_amesho",
+   "addr": "0F:BE1C",
+   "file_off": "07BE1C",
+   "format": "oam_list",
+   "box": "oam_cat_breed",
+   "ptrs": [
+    "0F:BE14[0]"
+   ],
+   "jp": "アメショー",
+   "en": "",
+   "notes": "Cat breed 1: American Shorthair + pattern (16x16)",
+   "records": [
+    "6c 6a 60 30",
+    "7c 6a 62 30",
+    "8c 6a 64 30",
+    "96 5f 00 31",
+    "a6 5f 02 31",
+    "96 6f 20 31",
+    "a6 6f 22 31"
+   ]
+  },
+  {
+   "id": "oam_breed_abi",
+   "addr": "0F:BE39",
+   "file_off": "07BE39",
+   "format": "oam_list",
+   "box": "oam_cat_breed",
+   "ptrs": [
+    "0F:BE14[1]"
+   ],
+   "jp": "アビ",
+   "en": "",
+   "notes": "Cat breed 2: Abyssinian + pattern (16x16)",
+   "records": [
+    "6c 6a 2c 30",
+    "96 5f 04 31",
+    "a6 5f 06 31",
+    "96 6f 24 31",
+    "a6 6f 26 31"
+   ]
+  },
+  {
+   "id": "oam_breed_mike",
+   "addr": "0F:BE4E",
+   "file_off": "07BE4E",
+   "format": "oam_list",
+   "box": "oam_cat_breed",
+   "ptrs": [
+    "0F:BE14[2]"
+   ],
+   "jp": "ミケ",
+   "en": "",
+   "notes": "Cat breed 3: Calico + pattern (16x16)",
+   "records": [
+    "6c 6a 2e 30",
+    "96 5f 08 31",
+    "a6 5f 0a 31",
+    "96 6f 28 31",
+    "a6 6f 2a 31"
+   ]
+  },
+  {
+   "id": "oam_breed_persha",
+   "addr": "0F:BE63",
+   "file_off": "07BE63",
+   "format": "oam_list",
+   "box": "oam_cat_breed",
+   "ptrs": [
+    "0F:BE14[3]"
+   ],
+   "jp": "ペルシャ",
+   "en": "",
+   "notes": "Cat breed 4: Persian + pattern (16x16)",
+   "records": [
+    "6c 6a 0c 30",
+    "7c 6a 0e 30",
+    "96 5f 0c 31",
+    "a6 5f 0e 31",
+    "96 6f 2c 31",
+    "a6 6f 2e 31"
+   ]
+  },
+  {
+   "id": "data_0F_BE7C_ptrs",
+   "addr": "0F:BE7C",
+   "file_off": "07BE7C",
+   "format": "ptr_table",
+   "non_text": true,
+   "box": "data",
+   "ptrs": [
+    "00:B328",
+    "00:B33C"
+   ],
+   "jp": "",
+   "en": "",
+   "notes": "10 pointers (5 desc + 5 subheader) to options OAM lists",
+   "ptrs_raw": [
+    "BE90",
+    "BEE2",
+    "BF78",
+    "C063",
+    "C0AC",
+    "BEE1",
+    "BF43",
+    "BFD9",
+    "BEE1",
+    "BEE1"
+   ]
+  },
+  {
+   "id": "oam_opt_desc_order",
+   "addr": "0F:BE90",
+   "file_off": "07BE90",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [
+    "0F:BE7C[0]"
+   ],
+   "jp": "さいしょにいるねこの\\nならびかたをきめます",
+   "en": "",
+   "notes": "Options desc: cat formation (16x16)",
+   "records": [
+    "30 90 00 30",
+    "40 90 02 30",
+    "50 90 04 30",
+    "60 90 06 30",
+    "70 90 08 30",
+    "80 90 02 30",
+    "90 90 0a 30",
+    "a0 90 0c 30",
+    "b0 90 0e 30",
+    "c0 90 20 30",
+    "30 a0 22 30",
+    "40 a0 24 30",
+    "50 a0 26 30",
+    "60 a0 28 30",
+    "70 a0 2a 30",
+    "80 a0 2c 30",
+    "90 a0 2e 30",
+    "a0 a0 42 30",
+    "b0 a0 44 30",
+    "c0 a0 46 30"
+   ]
+  },
+  {
+   "id": "oam_opt_empty",
+   "addr": "0F:BEE1",
+   "file_off": "07BEE1",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [
+    "0F:BE86[0]",
+    "0F:BE86[3]",
+    "0F:BE86[4]"
+   ],
+   "jp": "",
+   "en": "",
+   "notes": "Empty OAM list shared by options rows without text",
+   "records": []
+  },
+  {
+   "id": "oam_opt_desc_com",
+   "addr": "0F:BEE2",
+   "file_off": "07BEE2",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [
+    "0F:BE7C[1]"
+   ],
+   "jp": "COMレベル、おんがく、\\nアニメのへんこうをします",
+   "en": "",
+   "notes": "Options desc: COM/sound/anim (16x16)",
+   "records": [
+    "20 88 64 30",
+    "30 88 66 30",
+    "40 88 68 30",
+    "50 88 6a 30",
+    "60 88 6c 30",
+    "70 88 6e 30",
+    "80 88 80 30",
+    "90 88 82 30",
+    "a0 88 84 30",
+    "b0 88 86 30",
+    "c0 88 88 30",
+    "d0 88 80 30",
+    "20 98 8a 30",
+    "30 98 8c 30",
+    "40 98 8e 30",
+    "50 98 a0 30",
+    "60 98 a2 30",
+    "70 98 84 30",
+    "80 98 0e 30",
+    "90 98 62 30",
+    "a0 98 2c 30",
+    "b0 98 04 30",
+    "c0 98 44 30",
+    "d0 98 46 30"
+   ]
+  },
+  {
+   "id": "oam_opt_sub_com",
+   "addr": "0F:BF43",
+   "file_off": "07BF43",
+   "format": "oam_list",
+   "box": "oam_opt_sub",
+   "ptrs": [
+    "0F:BE86[1]"
+   ],
+   "jp": "レベル\\nおんがく\\nバトルアニメ",
+   "en": "",
+   "notes": "Options preview sublabels: COM (8x8)",
+   "records": [
+    "60 b0 56 31",
+    "68 b0 57 31",
+    "70 b0 58 31",
+    "58 b8 5a 31",
+    "60 b8 5b 31",
+    "68 b8 6f 31",
+    "70 b8 5c 31",
+    "48 c0 60 31",
+    "50 c0 61 31",
+    "58 c0 58 31",
+    "60 c0 5d 31",
+    "68 c0 5e 31",
+    "70 c0 5f 31"
+   ]
+  },
+  {
+   "id": "oam_opt_desc_rules",
+   "addr": "0F:BF78",
+   "file_off": "07BF78",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [
+    "0F:BE7C[2]"
+   ],
+   "jp": "バトル、あそびにいく、ねる\\nなどのせっていをします",
+   "en": "",
+   "notes": "Options desc: rules (16x16)",
+   "records": [
+    "18 88 a4 30",
+    "28 88 a6 30",
+    "38 88 6e 30",
+    "48 88 80 30",
+    "58 88 a8 30",
+    "68 88 aa 30",
+    "78 88 26 30",
+    "88 88 08 30",
+    "98 88 02 30",
+    "a8 88 88 30",
+    "b8 88 80 30",
+    "c8 88 0c 30",
+    "d8 88 0a 30",
+    "18 98 22 30",
+    "28 98 ac 30",
+    "38 98 a0 30",
+    "48 98 ae 30",
+    "58 98 c0 30",
+    "68 98 c2 30",
+    "78 98 02 30",
+    "88 98 2c 30",
+    "98 98 04 30",
+    "a8 98 44 30",
+    "b8 98 46 30"
+   ]
+  },
+  {
+   "id": "oam_opt_sub_rules",
+   "addr": "0F:BFD9",
+   "file_off": "07BFD9",
+   "format": "oam_list",
+   "box": "oam_opt_sub",
+   "ptrs": [
+    "0F:BE86[2]"
+   ],
+   "jp": "さきにプレイ\\nバトル\\nあそび・ねる",
+   "en": "",
+   "notes": "Options preview sublabels: rules (8x8)",
+   "records": [
+    "48 b0 40 31",
+    "50 b0 47 31",
+    "58 b0 35 31",
+    "60 b0 36 31",
+    "68 b0 56 31",
+    "70 b0 37 31",
+    "48 b8 60 31",
+    "5c b8 61 31",
+    "70 b8 58 31",
+    "48 c0 65 31",
+    "50 c0 66 31",
+    "58 c0 43 31",
+    "60 c0 67 31",
+    "68 c0 48 31",
+    "70 c0 46 31"
+   ]
+  },
+  {
+   "id": "oam_opt_desc_breed_unused",
+   "addr": "0F:C016",
+   "file_off": "07C016",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [],
+   "jp": "ゲームでつかうねこの\\nしゅるいをきめます",
+   "en": "",
+   "notes": "Unused options desc: cat breed (16x16)",
+   "records": [
+    "30 90 48 30",
+    "40 90 4a 30",
+    "50 90 4c 30",
+    "60 90 4e 30",
+    "70 90 60 30",
+    "80 90 28 30",
+    "90 90 62 30",
+    "a0 90 0c 30",
+    "b0 90 0e 30",
+    "c0 90 20 30",
+    "30 a0 04 30",
+    "40 a0 40 30",
+    "50 a0 0a 30",
+    "60 a0 02 30",
+    "70 a0 2c 30",
+    "80 a0 2e 30",
+    "90 a0 42 30",
+    "a0 a0 44 30",
+    "b0 a0 46 30"
+   ]
+  },
+  {
+   "id": "oam_opt_desc_solo",
+   "addr": "0F:C063",
+   "file_off": "07C063",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [
+    "0F:BE7C[3]"
+   ],
+   "jp": "ひとりであそぶときの\\nせっていをします",
+   "en": "",
+   "notes": "Options desc: 1P settings (16x16)",
+   "records": [
+    "30 90 c4 30",
+    "40 90 c6 30",
+    "50 90 c8 30",
+    "60 90 4e 30",
+    "70 90 a8 30",
+    "80 90 aa 30",
+    "90 90 ca 30",
+    "a0 90 c6 30",
+    "b0 90 2e 30",
+    "c0 90 20 30",
+    "30 a0 ae 30",
+    "40 a0 c0 30",
+    "50 a0 c2 30",
+    "60 a0 02 30",
+    "70 a0 2c 30",
+    "80 a0 04 30",
+    "90 a0 44 30",
+    "a0 a0 46 30"
+   ]
+  },
+  {
+   "id": "oam_opt_desc_return",
+   "addr": "0F:C0AC",
+   "file_off": "07C0AC",
+   "format": "oam_list",
+   "box": "oam_opt_desc",
+   "ptrs": [
+    "0F:BE7C[4]"
+   ],
+   "jp": "ひろばにもどります",
+   "en": "",
+   "notes": "Options desc: return to plaza (16x16)",
+   "records": [
+    "38 a0 c4 30",
+    "48 a0 cc 30",
+    "58 a0 ce 30",
+    "68 a0 08 30",
+    "78 a0 e0 30",
+    "88 a0 ac 30",
+    "98 a0 c8 30",
+    "a8 a0 44 30",
+    "b8 a0 46 30"
+   ]
+  },
+  {
+   "id": "data_0F_C0D1_opt_boxes",
+   "addr": "0F:C0D1",
+   "file_off": "07C0D1",
+   "format": "oam_list",
+   "box": "data",
+   "ptrs": [
+    "00:B4AA"
+   ],
+   "jp": "",
+   "en": "",
+   "notes": "Options edit checkbox/cursor sprites (non-text)",
+   "records": [
+    "48 90 59 35",
+    "50 90 59 35",
+    "58 90 59 33",
+    "60 90 59 33",
+    "48 98 59 35",
+    "50 98 59 35",
+    "58 98 59 33",
+    "60 98 59 33",
+    "48 a0 59 33",
+    "50 a0 59 33",
+    "58 a0 59 35",
+    "60 a0 59 35",
+    "48 a8 59 33",
+    "50 a8 59 33",
+    "58 a8 59 35",
+    "60 a8 59 35",
+    "98 90 59 35",
+    "a0 90 59 33",
+    "a8 90 59 35",
+    "b0 90 59 33",
+    "98 98 59 33",
+    "a0 98 59 35",
+    "a8 98 59 33",
+    "b0 98 59 35",
+    "98 a0 59 35",
+    "a0 a0 59 33",
+    "a8 a0 59 35",
+    "b0 a0 59 33",
+    "98 a8 59 33",
+    "a0 a8 59 35",
+    "a8 a8 59 33",
+    "b0 a8 59 35"
+   ],
+   "non_text": true
+  },
+  {
+   "id": "oam_opt_edit_com",
+   "addr": "0F:C152",
+   "file_off": "07C152",
+   "format": "oam_list",
+   "box": "oam_opt_label",
+   "ptrs": [
+    "00:B64C"
+   ],
+   "jp": "レベル\\nおんがく\\nアニメ",
+   "en": "",
+   "notes": "Options edit heading: COM/music/anim (16x16)",
+   "records": [
+    "20 90 6a 30",
+    "38 90 6c 30",
+    "50 90 6e 30",
+    "20 a0 82 30",
+    "30 a0 84 30",
+    "40 a0 86 30",
+    "50 a0 88 30",
+    "20 b0 8a 30",
+    "38 b0 8c 30",
+    "50 b0 8e 30"
+   ]
+  },
+  {
+   "id": "oam_opt_edit_rules",
+   "addr": "0F:C17B",
+   "file_off": "07C17B",
+   "format": "oam_list",
+   "box": "oam_opt_label",
+   "ptrs": [
+    "00:B552"
+   ],
+   "jp": "さきにプレイ\\nバトル\\nあそび・ねる",
+   "en": "",
+   "notes": "Options edit heading: rules (16x16)",
+   "records": [
+    "10 90 00 30",
+    "20 90 2e 30",
+    "30 90 08 30",
+    "40 90 e4 30",
+    "50 90 6a 30",
+    "60 90 e6 30",
+    "10 a0 a4 30",
+    "38 a0 a6 30",
+    "60 a0 6e 30",
+    "10 b0 a8 30",
+    "20 b0 aa 30",
+    "30 b0 26 30",
+    "40 b0 e8 30",
+    "50 b0 0c 30",
+    "60 b0 0a 30"
+   ]
+  },
+  {
+   "id": "oam_opt_edit_solo",
+   "addr": "0F:C1B8",
+   "file_off": "07C1B8",
+   "format": "oam_list",
+   "box": "oam_opt_label",
+   "ptrs": [
+    "00:B507"
+   ],
+   "jp": "じぶんはどっち?",
+   "en": "",
+   "notes": "Options edit heading: which side? (16x16)",
+   "records": [
+    "40 98 ea 30",
+    "50 98 ca 30",
+    "60 98 84 30",
+    "70 98 ec 30",
+    "80 98 ac 30",
+    "90 98 c0 30",
+    "a0 98 ee 30",
+    "b0 98 e2 30"
+   ]
+  },
+  {
+   "id": "data_0F_C1D9_ptrs",
+   "addr": "0F:C1D9",
+   "file_off": "07C1D9",
+   "format": "ptr_table",
+   "non_text": true,
+   "box": "data",
+   "ptrs": [
+    "00:B400..B6F0"
+   ],
+   "jp": "",
+   "en": "",
+   "notes": "19 pointers to 8x8 option value tile-strings",
+   "ptrs_raw": [
+    "C1FF",
+    "C203",
+    "C1FF",
+    "C207",
+    "C20C",
+    "C211",
+    "C215",
+    "C21A",
+    "C21E",
+    "C22F",
+    "C22A",
+    "C233",
+    "C22A",
+    "C222",
+    "C226",
+    "C222",
+    "C226",
+    "C22F",
+    "C233"
+   ]
+  },
+  {
+   "id": "opt_val_normal",
+   "addr": "0F:C1FF",
+   "file_off": "07C1FF",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[0]",
+    "0F:C1D9[2]"
+   ],
+   "jp": "ふつう",
+   "en": "",
+   "notes": "Option value: Normal (formation / COM level)",
+   "tiles": "4b 50 51"
+  },
+  {
+   "id": "opt_val_spotted",
+   "addr": "0F:C203",
+   "file_off": "07C203",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[1]"
+   ],
+   "jp": "まだら",
+   "en": "",
+   "notes": "Option value: Spotted (formation)",
+   "tiles": "49 6e 42"
+  },
+  {
+   "id": "opt_val_smart",
+   "addr": "0F:C207",
+   "file_off": "07C207",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[3]"
+   ],
+   "jp": "おりこう",
+   "en": "",
+   "notes": "Option value: Smart (COM level)",
+   "tiles": "5a 62 52 51"
+  },
+  {
+   "id": "opt_val_genius",
+   "addr": "0F:C20C",
+   "file_off": "07C20C",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[4]"
+   ],
+   "jp": "てんさい",
+   "en": "",
+   "notes": "Option value: Genius (COM level)",
+   "tiles": "4f 5b 40 45"
+  },
+  {
+   "id": "opt_val_listen",
+   "addr": "0F:C211",
+   "file_off": "07C211",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[5]"
+   ],
+   "jp": "きく",
+   "en": "",
+   "notes": "Option value: On / Listen (music)",
+   "tiles": "47 30 5c"
+  },
+  {
+   "id": "opt_val_mute",
+   "addr": "0F:C215",
+   "file_off": "07C215",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[6]"
+   ],
+   "jp": "きかない",
+   "en": "",
+   "notes": "Option value: Off / Mute (music)",
+   "tiles": "47 44 41 45"
+  },
+  {
+   "id": "opt_val_watch",
+   "addr": "0F:C21A",
+   "file_off": "07C21A",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[7]"
+   ],
+   "jp": "みる",
+   "en": "",
+   "notes": "Option value: On / Watch (battle anim)",
+   "tiles": "64 30 46"
+  },
+  {
+   "id": "opt_val_skip",
+   "addr": "0F:C21E",
+   "file_off": "07C21E",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[8]"
+   ],
+   "jp": "みない",
+   "en": "",
+   "notes": "Option value: Off / Skip (battle anim)",
+   "tiles": "64 41 45"
+  },
+  {
+   "id": "opt_val_do",
+   "addr": "0F:C222",
+   "file_off": "07C222",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[13]",
+    "0F:C1D9[15]"
+   ],
+   "jp": "する",
+   "en": "",
+   "notes": "Option value: Yes / On (battle / play&sleep)",
+   "tiles": "4a 30 46"
+  },
+  {
+   "id": "opt_val_dont",
+   "addr": "0F:C226",
+   "file_off": "07C226",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[14]",
+    "0F:C1D9[16]"
+   ],
+   "jp": "しない",
+   "en": "",
+   "notes": "Option value: No / Off (battle / play&sleep)",
+   "tiles": "34 41 45"
+  },
+  {
+   "id": "opt_val_random",
+   "addr": "0F:C22A",
+   "file_off": "07C22A",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[10]",
+    "0F:C1D9[12]"
+   ],
+   "jp": "ランダム",
+   "en": "",
+   "notes": "Option value: Random (first player / color)",
+   "tiles": "63 53 54 4e"
+  },
+  {
+   "id": "opt_val_blue",
+   "addr": "0F:C22F",
+   "file_off": "07C22F",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[9]",
+    "0F:C1D9[17]"
+   ],
+   "jp": "あお",
+   "en": "",
+   "notes": "Option value: Blue (1P color)",
+   "tiles": "65 30 5a"
+  },
+  {
+   "id": "opt_val_red",
+   "addr": "0F:C233",
+   "file_off": "07C233",
+   "format": "tile_string",
+   "box": "tile_str_opt",
+   "ptrs": [
+    "0F:C1D9[11]",
+    "0F:C1D9[18]"
+   ],
+   "jp": "あか",
+   "en": "",
+   "notes": "Option value: Red (1P color)",
+   "tiles": "65 30 44"
+  }
+ ]
+}

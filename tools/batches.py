@@ -41,20 +41,17 @@ JAPANESE = re.compile(r"[぀-ヿ一-鿿]")
 BLANK = " 　"
 
 # ---- ADAPTER: this game's text format ----
-TOKEN = re.compile(r"\[[^\]\n]*\]")  # control codes and placeholders; must survive translation
-FREE = {"[n]"}  # layout codes the English may place freely; one ending in ":" frees every argument ("{pause:")
-VARIABLE = r"\[var[^\]]*\]"  # a number the game draws: "1st" comes out as "1th"
+TOKEN = re.compile(r"\{[^}\n]*\}|\[[^\]\n]*\]|[ⒶⓍⓎⒷ]")  # control codes and placeholders; must survive translation
+FREE = set()  # layout codes the English may place freely; line breaks use NEWLINE
+VARIABLE = r"\{(?:cat|item)[^}]*\}"  # runtime cat/item tokens
 PRINTF = re.compile(r"%[-+ 0#]*\d*(?:\.\d+)?[cdiouxXeEfgGs]")  # sprintf'd text: EN keeps JP's conversions in order
-HONORIFICS = {}  # per the glossary ruling, e.g. {"先生": "-sensei", "さん": "-san"}; empty if honorifics are dropped
-NEWLINE = "\\n"  # how the script writes a line break inside en, e.g. "[nl]"
-PADS = set()  # codes that draw a blank cell (e.g. "[F4]"): placed freely, and count as blanks in the leading-blank check
-WIDTH_UNIT = "chars"  # "bytes" when a limit is a byte budget (one-byte English in an SJIS/UTF-8 slot)
-LISTS = set()  # box groups whose line breaks separate records (place lists, "NAME LVn" rows): EN keeps JP's line count
-# script/*.csv and *.tsv: this game's header name for each field; a file without the id and jp columns
-# (a name map, a lookup table) is not script and is skipped.
+HONORIFICS = {"さん": "-san", "くん": "-kun", "ちゃん": "-chan", "さま": "-sama", "せんせい": "-sensei"}
+NEWLINE = "\\n"  # how the script writes a line break inside en
+PADS = set()  # codes that draw a blank cell
+WIDTH_UNIT = "chars"  # measured per box in Phase 5
+LISTS = set()  # box groups whose line breaks separate records
 COLUMNS = {"id": "id", "jp": "jp", "en": "en", "max": "max", "speaker": "speaker", "box": "box", "dup": "dup"}
-ENTRIES = "entries"  # script/*.json: a list of entries, or an object holding it under this key ("strings"); an object
-# without the key (a width table) is skipped
+ENTRIES = "entries"
 
 _KEY = {}  # id(entry) -> (entry, its key): id, or file:id when the id repeats across script files; holding the
 # entry keeps its id from being reused by another dict
@@ -109,8 +106,9 @@ def write_doc(path, doc):
 
 
 def needs_english(entry):
-    """Only JP holding Japanese is "untranslated": codes and blanks ("[color][var][end]", 40 rows in tybo) or text
-    already in English ("THE END") would be re-queued forever and fail lint. Add this game's non-text kinds here."""
+    """Only JP holding Japanese (and not non_text data) is untranslated."""
+    if entry.get("non_text"):
+        return False
     return bool(JAPANESE.search(TOKEN.sub("", entry.get("jp") or ""))) and not entry.get("en")
 
 
@@ -168,12 +166,12 @@ _glyphs = None
 
 
 def encodable(char):
-    """ASCII, or a glyph in TABLES (a heart, "‼"); replace for an encoding a .tbl doesn't describe."""
+    """ASCII, standard typographic marks, or a glyph in TABLES."""
     global _glyphs
     if _glyphs is None:
         _glyphs = {line.split("=", 1)[1] for t in TABLES for line in (ROOT / t).read_text(encoding="utf-8").splitlines()
                    if "=" in line and not line.startswith("#")}
-    return " " <= char <= "~" or char in _glyphs
+    return " " <= char <= "~" or char in "©·・…‼—–‘’“”" or char in _glyphs
 # ---- end of ADAPTER ----
 
 

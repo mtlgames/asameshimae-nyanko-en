@@ -17,11 +17,11 @@ subagents; readings below are theirs unless marked *tour*). Sheet numbers refer 
 | # | Screen / element | Japanese | Layer | Source (file offset) | Seen |
 |---|---|---|---|---|---|
 | G1 | Title: logo | あさめしまえにゃんこ (stylised logo) | BG | raw ROM after block `048000`, about `04CD71` (DMA `09CD71`); sheet 00028/00029 | tour + sweep |
-| G2 | Title: prompt | スタートボタンをおしてね!! | BG/OBJ | raw near the logo (`048000` bank, sheet 00028 rows 46-48) - guess | tour |
-| G3 | Plaza sign: title | ひろば | OBJ | block `053583` +0 (sheet 00151 rows 24-27) | tour + sweep |
-| G4 | Plaza sign: menu 1 | ひとりであさにゃん / ふたりであさにゃん / いろいろかえてみる | OBJ | block `053583` +0 (00151 rows 32-39) | tour + sweep |
-| G5 | Plaza sign: menu 2 | ゲームをはじめる / パスワード | OBJ | block `053583` +0 | tour + sweep |
-| G6 | Cat select | どのねこであそぶ? + breed names アメショー, ペルシャ, アビスケ (and the others) | OBJ | block `053583` +0 (00151 rows 24-31) | tour + sweep |
+| G2 | Title: prompt | スタートボタンをおして!! | BG | raw near the logo (`04F000` area in bank 09) | tour + bg1 render |
+| G3 | Plaza sign: title | ひろば | OBJ | block `053583` +0; OAM `0F:BD24` | tour + sweep |
+| G4 | Plaza sign: menu 1 | ひとりであさにゃん / ふたりであさにゃん / いろいろかえてみる + BG2 fence graffiti `デスにゃんこ` | OBJ / BG2 | OAM `0F:BD4D`; graffiti in block `053583` `+2800` | tour + sweep |
+| G5 | Plaza sign: menu 2 | ゲームをはじめる / パスワード | OBJ | block `053583` +0; OAM `0F:BDAE` | tour + sweep |
+| G6 | Cat select | どのねこであそぶ? + breed names アメショー, アビ, ミケ, ペルシャ | OBJ | block `053583` +0; OAM `0F:BDE3`, `0F:BE14` | tour + sweep |
 | G7 | Options: heading | いろいろえらんでネ!! | BG1 | block `053583` (BG chr at `+$5000`) | tour |
 | G8 | Options: buttons | ねこのならび, ルール, コンピューター, ひとりであそぶ, ひろばにもどる | BG1 | block `053583` | tour |
 | G9 | Options: descriptions | さいしょにいるねこの ならびかたをきめます, ふつう, ひろばにもどります, ... (OBJ glyph set) | OBJ | glyphs block `053583` +`$7000`; OAM lists `07BE80` (table) | tour + sweep (00154/00155) |
@@ -29,9 +29,9 @@ subagents; readings below are theirs unless marked *tour*). Sheet numbers refer 
 | G11 | Island map: stage plate | ステージ 1-5, スペシャル 6-8 | BG | block `06BA4E` (00173 rows 82-84) | tour + sweep |
 | G12 | Island map: stage names | やねのうえ, こうえん, いけ, ... (grey kana set, composed) | BG | block `06BA4E` (00173 rows 85-95) | tour + sweep |
 | G13 | Match: first-move box | せんこうは / あかネコ, あおネコ | BG3 2bpp | raw ROM bank `F8000` (00095 rows 78-90) and block `020000` (00116) | tour + sweep |
-| G14 | Match: prompt box | Ⓐできめて!, Ⓐきめた!, パス..., マークにおけるよ, いま(cat)はの ふいネコ ばんだよ! etc. | BG3 2bpp | raw ROM `F8000` (00095 rows 80-86), `F0000` (00092 rows 0-9: ねこパンチ, ねこキック, バトルしあう?, ねこっとび, のしょうり, ひきわけ! もういっかい) | tour + sweep |
-| G15 | Match: HUD | セット, あか/あお, TIME, POINT | BG3 | raw `F8000` (00095 rows 9-13, 75-77), block `020000` | tour + sweep |
-| G16 | Match: items | ITEM, アイテム, てにいれた..., そこには マタタビ..., スーパーボール..., ふぉっと~ん | BG3 2bpp | raw `F8000` (00095 rows 87-117), block `021D46` (00119) | sweep |
+| G14 | Match: prompt & battle | Ⓐできめて!, マークによべるよ, そこはよべないヨ, ねこパンチ, ねこキック, ねこっとび, せーの!!, のしょうり!, ひきわけ! もういっかい etc. | BG3 2bpp | tilemaps `04:B200`, `01:8358`, `04:A7B0`; tiles `0FC000`, `0F0000` | tour + Phase 4 extract |
+| G15 | Match: HUD | セット, バトル, あおネコ/あかネコ, TIME, POINT | BG3 | tilemaps `04:BC92`, `01:8318`, `04:BCD2`; tiles `0FC000` | tour + Phase 4 extract |
+| G16 | Match: items | ITEM, てにいれた!, どのネコにつかう?, そこには/いまは つかえないヨ!, かつおぶし, スーパーボール, ふわふわマット, さかなのほね, ネコかん, マタタビ, スズつきくびわ + 6 descriptions | BG3 2bpp | tilemaps `01:8558..8B47`; tiles `0FF400..0FF9FF` (overlaid at VRAM `$B200` when `$76` bit 5 set) | Phase 4 extract |
 | G17 | Match: result | (cat)のかち, ひきわけ | BG3 2bpp | raw `F8000` (00095 rows 97-103), block `021D46` (00119 rows 1-7) | sweep |
 | G18 | Pause | ゲームをやめる? はい いいえ, PAUSE | BG3 2bpp | raw `F8000` (00095 rows 104-110), block `021D46` | sweep |
 | G19 | Cat sprite prop | 外出中 sign (plus two small kanji signs) | OBJ | raw ROM `80000`, `88000`, `90000`, `98000` (one copy per cat set; 00049 rows 12-14, 52-55) | sweep + tour (m1 OBJ) |
@@ -41,14 +41,13 @@ subagents; readings below are theirs unless marked *tour*). Sheet numbers refer 
 | G23 | Copyright lines | © A.P.S. J-FORCE, © ZAMUSE 1994 | BG3 | raw `38000` area (00022/00023) | tour |
 | G24 | Logos | ZAMUSE, J-FORCE | BG | block `00B954` (00100), raw `E8000` (00088) | tour |
 
-Phase 2 (`tools/debug/scenes.tsv`, proof shots `work/states/<scene>.png`) reaches every screen named here: results
-(G17: banner のかち / ひきわけ; つぎもガンバレ + password and もういっかいチャレンジする? = block `063B33`, so G20/G21
-are these screens), two-player mode, password entry, stages 1-8 and the final stage, pause (G18: PAUSE; ゲームをやめる?
-はい いいえ on Select), ending and credits (credits are already romaji/English; the end screen shows © lines only).
-Every G14/G16 prompt-box message (incl. アイテムを もってないヨ, アイテムは つかえないヨ) shows through the `msgview`
-scene (`docs/re/ram.md`). Still unseen on screen: the item pick-up texts of G16 (てにいれた, マタタビ, スーパーボール,
-ふぉっと~ん) and the screens of blocks `01BA00`, `020000`, `021D46`, `028BCC`, `02BA00`, `033A00` (never loaded by
-any scene so far).
+Phase 4 (`tools/extract.py` + `tests/test_extract.py`) verified every tilemap, OAM list, tile-string, and stage plate
+from rendered VRAM previews and disassembly:
+- `01:8558..8B47` (G16 item pickup prompts, descriptions, and 7 item names) uses `0FF400..0FF9FF` (`$7E:8E00`)
+  DMA'd to VRAM `$B200` by NMI `$00:F8DE` when `$76` bit 5 is set.
+- `01BA00`, `02BA00`, `033A00` are battle screen LZ blocks loaded by `$00:8D6E` (`$0689:BA00` from bank `$01/$02/$03`).
+- `020000` and `021D46` are unreferenced copies of `0FB200..0FE7FF` (differing by 18 bytes at `+1C3..1FF`) and
+  `0FE800..0FFBFF` (exact match), respectively. `028BCC` is an unreferenced degenerate LZ stream.
 
 ## Gaps in this survey
 
