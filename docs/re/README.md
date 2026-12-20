@@ -12,4 +12,14 @@ Addresses are for the dump in `rom.sha1` unless a note says otherwise.
 
 | File | Covers | State |
 |---|---|---|
-| <text.md> | <encoding, control codes, pointer tables> | <verified / partly guessed> |
+| [rom.md](rom.md) | header, layout, free space (expand to 2 MiB) | header verified; free space candidates |
+| [compression.md](compression.md) | LZ format, routine `$00:86F8`, `tools/lz.py` | verified (VRAM match, selftest) |
+| [blocks.tsv](blocks.tsv) | every LZ block (scan), `tools/unpack.py` | 4 seen loaded, rest scan hits |
+| [text.md](text.md) | no encoding; OAM record lists (options) | verified |
+| [graphics.md](graphics.md) | graphics-text survey G1-G24 | tour + sweep |
+
+Prior work: none. No English or other fan translation found (web search 2026-12-20; the game is on lists of
+untranslated Super Famicom games).
+
+Helpers: `tools/lz.py` (decompress/compress, `--selftest`), `tools/unpack.py` (all blocks to `work/blocks/`),
+`tools/debug/lzlog.lua` (log decompressor calls). Free-space candidates: runs of `00`/`FF` >= 256 bytes in the dump.
