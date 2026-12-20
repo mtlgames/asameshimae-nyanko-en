@@ -1,6 +1,6 @@
-# <Game title> English translation
+# Asameshimae Nyanko English translation
 
-Unofficial English fan translation of **<Game title>** (<platform>, <publisher>, <year>): the source text and tools
+Unofficial English fan translation of **Asameshimae Nyanko** (SNES, Zamuse, 1994): the source text and tools
 that build the patch.
 
 **Just want to play?** Download the patch from [Releases](../../releases) and follow its README. This repository holds
@@ -13,13 +13,13 @@ helps most.
 
 | Part | Status |
 |---|---|
-| <Dialogue / story> | <Translated> |
-| <Menus, items, skills, system messages> | <Translated> |
-| <Title screen, logos, graphics with text> | <Translated / Left in Japanese> |
-| <Name entry> | <Translated / Japanese kana only> |
-| <Songs, voiced lines, credits roll> | <Left in Japanese> |
+| Dialogue and prompts | Translated |
+| Menus, items, system messages | Translated |
+| Graphics with text (signs, headings, banners) | Translated |
+| Title logo | Left in Japanese |
+| Credits | English |
 
-Known issues: <none known / see [Issues](../../issues)>.
+Known issues: none known (see [Issues](../../issues)).
 
 ## What's here
 
@@ -27,6 +27,7 @@ Known issues: <none known / see [Issues](../../issues)>.
 |---|---|
 | `script/` | Every text block: original Japanese and English. Translation fixes go here. |
 | `glossary.md` | Binding names, terms and style rules. |
+| `gfx/` | Text drawn as graphics: the redraw list. |
 | `tools/` | Python build chain: extract, insert, lint, release. |
 | `tests/` | pytest suite (ROM-dependent tests skip when the ROM is absent). |
 | `docs/re/` | Reverse-engineering notes. |
@@ -37,14 +38,14 @@ Known issues: <none known / see [Issues](../../issues)>.
 
 ## Build your own patched ROM
 
-Needs Python 3.12+ and your own dump of the Japanese game.
+Needs Python 3.12+, Asar in `tools/asar/` and your own dump of the Japanese game.
 
 ```sh
-git clone https://github.com/minhnhattonthat/<repo>
-cd <repo>
-# copy your dump to: rom/<file>
-#   (<size> bytes, SHA-1 <sha1>; the build refuses any other dump, see rom.sha1)
-python -X utf8 tools/build.py                          # -> build/<game>_en.<ext>
+git clone https://github.com/mtlgames/asameshimae-nyanko-en
+cd asameshimae-nyanko-en
+# copy your dump to: rom/Asameshimae Nyanko (Japan).sfc
+#   (1,048,576 bytes, SHA-1 da6ac0d2c305c6c6fb8ab281560d2cf65648f048; the build refuses any other dump, see rom.sha1)
+python -X utf8 build.py                                # -> build/asameshimae_en.sfc
 python -X utf8 tools/check.py                          # tests + text lint
 ```
 
@@ -56,8 +57,8 @@ If you enjoy this translation, you can support my work on Ko-fi:
 
 ## Licence
 
-Tools and English translation: MIT. The original Japanese text in `script/` is <publisher>'s and is included only so
-the translation can be checked against it. <Game title> is (c) <publisher>; this project is not affiliated with them.
-Do not share patched ROMs.
+Tools and English translation: MIT. The original Japanese text in `script/` is Zamuse's and is included only so
+the translation can be checked against it. Asameshimae Nyanko is (c) its rights holders; this project is not
+affiliated with them. Do not share patched ROMs.
 
 The translation was made with extensive AI assistance (Claude by Anthropic). Corrections are very welcome.

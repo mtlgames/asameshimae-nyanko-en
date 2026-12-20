@@ -1190,7 +1190,7 @@ def _patch_plaza_options_block_and_bank20(
     for e in oam_entries:
         if e["format"] != "tile_string":
             continue
-        s = texts[e["id"]]
+        s = " " + texts[e["id"]]  # leading space: highlight margin left of the first letter's stroke
         bs = bytes(OPT8_CHAR_TO_TILE[ch if 0x20 <= ord(ch) <= 0x7E else "?"] for ch in s) + b"\xff"
         orig_cpu = int(e["addr"].split(":")[1], 16)
         tstr_addr_by_orig_cpu[orig_cpu] = alloc_dyn(f"tstr:{e['id']}", bs)

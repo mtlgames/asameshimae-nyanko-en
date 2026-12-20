@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PY = [sys.executable, "-X", "utf8"]
 
 # ---- CONFIG: this game's files and commands (paths from the repo root) ----
-GAME = "Game_EN"              # release/Game_EN_v1.0.bps, release/Game_EN_v1.0.zip
-ORIGINAL = "rom/game.sfc"     # the clean dump; rom.sha1 pins it. Several discs: a list of each disc's .bin
-BUILT = "build/game_en.sfc"   # the playable patched image; stays in build/ for the user (a list, in ORIGINAL's order)
-ZIP_README = "README.md"      # the README that goes in the zip (filled in, like the repo's); {VERSION}, {BASE},
+GAME = "AsameshimaeNyanko_EN"  # release/AsameshimaeNyanko_EN_v1.0.bps and .zip
+ORIGINAL = "rom/Asameshimae Nyanko (Japan).sfc"  # the clean dump; rom.sha1 pins it
+BUILT = "build/asameshimae_en.sfc"   # the playable patched image; stays in build/ for the user (a list, in ORIGINAL's order)
+ZIP_README = "docs/release_readme.md"  # the README that goes in the zip (filled in, like the repo's); {VERSION}, {BASE},
                               # {PATCHED} in it become the version and the original's and the build's size, CRC32, SHA-1
 XDELTA = "xdelta3"            # for discs, NDS and images over 16 MiB: path from the repo root, or on PATH;
                               # "xdelta3" also finds fetch_emu.py's tools/xdelta3/xdelta3-<version>.exe
@@ -26,14 +26,15 @@ MAX_CARRY_MB = 16             # what a patch may carry of its own (patchaudit.py
 # Command lists run from the repo root; "{scripts}" becomes the skill's scripts/ folder. None = not filled in yet
 # (fails); [] = this game has no such step (skipped, and said so).
 STEPS = {
-    "build": None,      # PY + ["build.py"]
-    "tests": None,      # PY + ["tools/check.py"]
-    "smoke": None,      # PY + ["{scripts}/emu.py", BUILT, "--out", "work/qa/release-smoke", "--route", "tools/routes/boot.txt", "--smoke"]
-    "jp_left": None,    # PY + ["{scripts}/jp_left.py", BUILT, "--orig", ORIGINAL, "--tbl", "tbl/jp.tbl", "--known", "docs/jp_kept.txt"]
-    "textcover": None,  # PY + ["{scripts}/textcover.py", "work/qa/cover", "build/strings.tsv", "--waive", "docs/text_unshown.tsv"]
-    "boxes": None,      # PY + ["{scripts}/boxes.py", "build/text.tsv", "docs/boxes.tsv"]
-    "debug_off": None,  # a command that exits 1 when the debug tool is compiled into BUILT
-    "finalize": [],     # SNES: PY + ["{scripts}/bps.py", "snes-checksum", BUILT] (checksum in the release, not the build)
+    "build": PY + ["build.py"],
+    "tests": PY + ["tools/check.py"],
+    "smoke": PY + ["{scripts}/emu.py", BUILT, "--out", "work/qa/release-smoke", "--route", "tools/routes/boot.txt", "--smoke"],
+    "jp_left": [],      # no text encoding (all text is tiles): nothing to scan; redraws are checked by visual QA
+    "textcover": PY + ["{scripts}/textcover.py", "work/qa/cover", "build/strings.tsv", "--waive", "docs/text_unshown.tsv",
+                       "--mask", "0x7FFFFF"],
+    "boxes": PY + ["{scripts}/boxes.py", "build/text.tsv", "docs/boxes.tsv", "--root", "."],
+    "debug_off": [],    # the debug tool is external Lua (tools/debug/warp.lua), never compiled into the ROM
+    "finalize": PY + ["{scripts}/bps.py", "snes-checksum", BUILT],
 }
 # ---- end of CONFIG ----
 

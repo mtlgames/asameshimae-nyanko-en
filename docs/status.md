@@ -2,7 +2,10 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Phase:** 9. Release (phase 8 QA in the emulator passed 2026-12-21). Last builds:
+- **Phase:** 9. Release DONE 2026-12-21: `release/AsameshimaeNyanko_EN_v1.0.zip` (bps + readme) built and verified by
+  `tools/release.py --version 1.0` (patch re-applied, patchaudit ok). NOT published: `gh release create` is for the
+  owner. Final build sha1 is in the zip readme (agent playtest ch1/ch2 clean after fixes, see `docs/bugs.md`;
+  option highlight margin + COM/Rules row shifts, QA 22/22 ok). Older build line below is superseded:
   - English: `build/asameshimae_en.sfc`, sha1 `f766ec9775540250a82666e91310fca4c2634626` (smoke ok; all 94 text entries + all 21 graphics redraws imported; 53/53 cold-boot scenes regenerated cleanly; 22/22 visual QA sheets `ok`; 2/2 story pass chapters `ok`; 92/93 text coverage shown + 1 unused waived; `boxes.py` 0 problems; 65/65 tests + `batches.py lint` ok).
   - Marker (2 MiB): `build/asameshimae_marker.sfc` (`boxes.py` 0 problems).
 - **Done:** Phase 0 setup. Phase 1 recon (no text encoding: all text is tiles; LZ `tools/lz.py`; graphics survey

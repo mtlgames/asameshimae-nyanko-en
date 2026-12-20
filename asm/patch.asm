@@ -137,7 +137,7 @@ org $00B552
     lda.b #!OAM_OPT_RULES&$FF : sta $89
     lda.b #!OAM_OPT_RULES>>8  : sta $8A
 org $00B565
-    lda #$C4
+    lda #$BE
 org $00B56E
     lda.l !TBL_TSTR+$12,x : sta $89 : lda.l !TBL_TSTR+$13,x
 org $00B5AC
@@ -152,7 +152,7 @@ org $00B64C
     lda.b #!OAM_OPT_COM&$FF : sta $89
     lda.b #!OAM_OPT_COM>>8  : sta $8A
 org $00B65F
-    lda #$C6
+    lda #$C0
 org $00B668
     lda.l !TBL_TSTR+$04,x : sta $89 : lda.l !TBL_TSTR+$05,x
 org $00B6A0
@@ -161,6 +161,10 @@ org $00B6B5
     lda.l !TBL_TSTR+$0A,x : sta $89 : lda.l !TBL_TSTR+$0B,x
 org $00B704
     lda.l !TBL_TSTR+$0E,x : sta $89 : lda.l !TBL_TSTR+$0F,x
+
+; Lone "Normal"/"Mixed" under the lineup description: start X $74->$69 so the English value centres
+org $00B373
+    lda #$69
 
 ; ---- $00:B744 tile_str_opt writer: bank $20 + proportional X advance ----
 org $00B744
