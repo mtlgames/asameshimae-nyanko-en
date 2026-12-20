@@ -238,7 +238,7 @@
     "01:9218[5]"
    ],
    "jp": "{cat1} の\\nしょうり!",
-   "en": "{cat1} has\\nwon!",
+   "en": "{cat1} takes\\nit!",
    "notes": "Battle final victory (blue cat / P1)",
    "cols": 8,
    "rows": 4,
@@ -259,7 +259,7 @@
     "01:9218[6]"
    ],
    "jp": "{cat2} の\\nしょうり!",
-   "en": "{cat2} has\\nwon!",
+   "en": "{cat2} takes\\nit!",
    "notes": "Battle final victory (pink cat / P2)",
    "cols": 8,
    "rows": 4,
