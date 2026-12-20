@@ -7,7 +7,8 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 - Build:    `python -X utf8 build.py`        -> build/asameshimae_en.sfc (checks the dump against `rom.sha1` first)
 - Check:    `python -X utf8 tools/check.py`  (tests + lint; the pre-commit hook runs this)
 - Smoke:    `python -X utf8 "$(python tools/skill.py)/scripts/emu.py" build/asameshimae_en.sfc --out work/qa/smoke --route tools/routes/boot.txt --smoke`
-- Warp:     `python -X utf8 "$(python tools/skill.py)/scripts/emu.py" build/asameshimae_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='<name>'" --frames 900 --sheet` (scenes: `tools/debug/scenes.tsv`; never ask the user to play to a scene)
+- Warp:     `python -X utf8 "$(python tools/skill.py)/scripts/emu.py" build/asameshimae_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='<name>'" --frames <scene's frames from scenes.tsv> --sheet` (scenes: `tools/debug/scenes.tsv`; never ask the user to play to a scene). Message viewer: scene `msgview` (`--var MSG_TABLE=2` for the other table; RAM map `docs/re/ram.md`)
+- States:   `python -X utf8 tools/skill.py scene_states.py regen tools/debug/scenes.tsv --rom build/asameshimae_en.sfc --warp tools/debug/warp.lua --out work/states --jobs 6` (every scene from a cold boot, proof shot `work/states/<scene>.png`; rerun after code, font or graphics changes)
 - Release:  `python -X utf8 tools/release.py --version X.Y` (patch + verify; never publish without the user)
 - Clean:    `python -X utf8 tools/clean.py` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
 

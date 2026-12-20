@@ -17,6 +17,7 @@ Addresses are for the dump in `rom.sha1` unless a note says otherwise.
 | [blocks.tsv](blocks.tsv) | every LZ block (scan), `tools/unpack.py` | 4 seen loaded, rest scan hits |
 | [text.md](text.md) | no encoding; OAM record lists (options) | verified |
 | [graphics.md](graphics.md) | graphics-text survey G1-G24 | tour + sweep |
+| [ram.md](ram.md) | RAM map, game flow, prompt-box messages (debug tool basis) | verified by warp scenes |
 
 Prior work: none. No English or other fan translation found (web search 2026-12-20; the game is on lists of
 untranslated Super Famicom games).

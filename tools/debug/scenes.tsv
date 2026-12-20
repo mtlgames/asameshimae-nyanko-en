@@ -1,0 +1,51 @@
+# scene	flag (RAM byte = value once the scene shows)	frames (cold boot; tools/debug/warp.lua)
+# $AD bank of the last LZ block ($01 title, $0A plaza/options, $0D island map, $02 battle, $0C result screens)
+# $74 menu state, $76 top state ($08 match start, $40 result screen, $80 ending), $77 pause ($80) / quit ($40)
+# $0683 stage block bank ($07 stage 1 .. $0E stage 8, $0F final), $0681 set winner (1 left, 2 right),
+# $1143 cleared stages, $87 ending scroll ($E0 = last screen). Map scenes prove the map ($AD); which stage's plate
+# shows is in the proof shot (the stage bit $1141 is the warp's own write, so it proves nothing)
+title	0x7E00AD=0x01	900
+plaza	0x7E0074=0x02	1300
+plaza_start	0x7E0074=0x06	1500
+password	0x7E0074=0x07	1900
+options	0x7E0074=0x04	1600
+options_edit	0x7E0074=0x05	1800
+options_return	0x7E0074=0x04	1900
+cats	0x7E0074=0x40	1600
+cats_2p	0x7E1147=0x02	1500
+map_2p	0x7E00AD=0x0D	1800
+match_2p	0x7E0076=0x08	2600
+map_s1	0x7E00AD=0x0D	1800
+map_s2	0x7E00AD=0x0D	1800
+map_s3	0x7E00AD=0x0D	1800
+map_s4	0x7E00AD=0x0D	1800
+map_s5	0x7E00AD=0x0D	1800
+map_s6	0x7E00AD=0x0D	1800
+map_s7	0x7E00AD=0x0D	1800
+map_s8	0x7E00AD=0x0D	1800
+map_final	0x7E00AD=0x0D	1800
+match_s1	0x7E0683=0x07	2500
+match_s2	0x7E0683=0x08	2500
+match_s3	0x7E0683=0x09	2500
+match_s4	0x7E0683=0x0A	2500
+match_s5	0x7E0683=0x0B	2500
+match_s6	0x7E0683=0x0C	2500
+match_s7	0x7E0683=0x0D	2500
+match_s8	0x7E0683=0x0E	2500
+match_final	0x7E0683=0x0F	2500
+roulette	0x7E0076=0x08	2500
+battle	0x7E00AD=0x02	3300
+pause	0x7E0077=0x80	2800
+quit_prompt	0x7E0077=0x40	2800
+msgview	0x7E0076=0x08	3400
+win	0x7E0681=0x01	4300
+lose	0x7E0681=0x02	4300
+draw	0x7E0075=0x80	4300
+win_next	0x7E1143=0x01	4500
+lose_retry	0x7E0076=0x40	4500
+lose_quit	0x7E00AD=0x0A	4900
+win_2p	0x7E0681=0x01	4000
+lose_2p	0x7E0681=0x02	4000
+draw_2p	0x7E0075=0x92	4000
+ending	0x7E0076=0x80	5200
+credits_end	0x7E0087=0xE0	12500

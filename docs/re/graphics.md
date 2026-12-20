@@ -41,9 +41,14 @@ subagents; readings below are theirs unless marked *tour*). Sheet numbers refer 
 | G23 | Copyright lines | © A.P.S. J-FORCE, © ZAMUSE 1994 | BG3 | raw `38000` area (00022/00023) | tour |
 | G24 | Logos | ZAMUSE, J-FORCE | BG | block `00B954` (00100), raw `E8000` (00088) | tour |
 
-Not yet reached on screen (need the phase-2 debug tool): win/lose/result screens, two-player mode, password entry
-screen, stage 6-8 (スペシャル), ending, credits, game over. G16-G22 are known only from the sweep; their screens are
-unidentified.
+Phase 2 (`tools/debug/scenes.tsv`, proof shots `work/states/<scene>.png`) reaches every screen named here: results
+(G17: banner のかち / ひきわけ; つぎもガンバレ + password and もういっかいチャレンジする? = block `063B33`, so G20/G21
+are these screens), two-player mode, password entry, stages 1-8 and the final stage, pause (G18: PAUSE; ゲームをやめる?
+はい いいえ on Select), ending and credits (credits are already romaji/English; the end screen shows © lines only).
+Every G14/G16 prompt-box message (incl. アイテムを もってないヨ, アイテムは つかえないヨ) shows through the `msgview`
+scene (`docs/re/ram.md`). Still unseen on screen: the item pick-up texts of G16 (てにいれた, マタタビ, スーパーボール,
+ふぉっと~ん) and the screens of blocks `01BA00`, `020000`, `021D46`, `028BCC`, `02BA00`, `033A00` (never loaded by
+any scene so far).
 
 ## Gaps in this survey
 

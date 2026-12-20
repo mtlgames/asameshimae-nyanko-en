@@ -1,21 +1,21 @@
 offset	end	size	note
 00B954	00C677	A000	title (lzlog f118)
-013A00	0179DE	A800	scan hit, not yet seen loaded
-01BA00	01F63A	A800	scan hit, not yet seen loaded
+013A00	0179DE	A800	battle screen, stage 1 and ending (warp scenes battle, win, ending)
+01BA00	01F63A	A800	scan hit, not yet seen loaded (guess: battle screen of other stages)
 020000	021D46	3600	scan hit, not yet seen loaded
 021D46	0227B0	1400	scan hit, not yet seen loaded
 028BCC	029DD3	1801	scan hit, not yet seen loaded
-02BA00	02F021	A800	scan hit, not yet seen loaded
-033A00	0376E1	A800	scan hit, not yet seen loaded
-038000	03AB75	8200	match screen (lzlog f2554)
-040000	044151	8200	scan hit, not yet seen loaded
-048000	04CD71	8200	scan hit, not yet seen loaded
-050000	053583	8200	scan hit, not yet seen loaded
+02BA00	02F021	A800	scan hit, not yet seen loaded (guess: battle screen of other stages)
+033A00	0376E1	A800	scan hit, not yet seen loaded (guess: battle screen of other stages)
+038000	03AB75	8200	match board, stage 1 (warp match_s1)
+040000	044151	8200	match board, stage 2 (match_s2)
+048000	04CD71	8200	match board, stage 3 (match_s3)
+050000	053583	8200	match board, stage 4 (match_s4)
 053583	056D93	A800	plaza sign + options screen (lzlog f1242)
-058000	05AAC6	8200	scan hit, not yet seen loaded
-060000	063B33	8200	scan hit, not yet seen loaded
-063B33	067AE3	8800	scan hit, not yet seen loaded
-068000	06BA4E	8200	scan hit, not yet seen loaded
+058000	05AAC6	8200	match board, stage 5 (match_s5)
+060000	063B33	8200	match board, stage 6 (match_s6)
+063B33	067AE3	8800	result screens: つぎもガンバレ + password, もういっかいチャレンジする? (win_next, lose_retry)
+068000	06BA4E	8200	match board, stage 7 (match_s7)
 06BA4E	06FF38	7910	island map (lzlog f2121)
-070000	07424C	8200	scan hit, not yet seen loaded
-078000	07B058	8200	scan hit, not yet seen loaded
+070000	07424C	8200	match board, stage 8 (match_s8)
+078000	07B058	8200	match board, final stage (match_final)
