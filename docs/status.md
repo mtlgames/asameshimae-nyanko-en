@@ -3,8 +3,10 @@
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
 - **Phase:** 9. Release DONE 2026-12-21: `release/AsameshimaeNyanko_EN_v1.0.zip` (bps + readme) built and verified by
-  `tools/release.py --version 1.0` (patch re-applied, patchaudit ok). NOT published: `gh release create` is for the
-  owner. Final build sha1 is in the zip readme (agent playtest ch1/ch2 clean after fixes, see `docs/bugs.md`;
+  `tools/release.py --version 1.0` (patch re-applied, patchaudit ok). PUBLISHED 2026-12-21 at the owner's request:
+  https://github.com/mtlgames/asameshimae-nyanko-en/releases/tag/v1.0 (repo now public). Released ROM sha1 `a76ffe64`
+  = `build.py` output `f9cd3219` + the header checksum `release.py` finalizes; run `build.py` before `qa_gate.py check`,
+  or that checksum makes every sheet stale. (Agent playtest ch1/ch2 clean after fixes, see `docs/bugs.md`;
   option highlight margin + COM/Rules row shifts, QA 22/22 ok). Older build line below is superseded:
   - English: `build/asameshimae_en.sfc`, sha1 `f766ec9775540250a82666e91310fca4c2634626` (smoke ok; all 94 text entries + all 21 graphics redraws imported; 53/53 cold-boot scenes regenerated cleanly; 22/22 visual QA sheets `ok`; 2/2 story pass chapters `ok`; 92/93 text coverage shown + 1 unused waived; `boxes.py` 0 problems; 65/65 tests + `batches.py lint` ok).
   - Marker (2 MiB): `build/asameshimae_marker.sfc` (`boxes.py` 0 problems).
@@ -46,10 +48,7 @@ Updated at the end of every session. Keep it to what the next session needs; his
       re-tour), story pass 2/2 `ok`, `textcover.py` 92/93 shown + 1 waived (0 failing), `inkbox.py` centred checks
       passed, `ocr_jp.py` 0 unexpected Japanese, `freeze.py` 52/56 responsive (`pause` requires Start, 2P results fade
       to title on A), `boxes.py` 0 problems, `tools/check.py` 65/65 passed, `scene_states.py regen` 53/53 ok.
-- **Next:** Phase 9 Release: configure `tools/release.py`, fill in `README.md` (with base ROM hashes and no template
-  placeholders), add the 4 project-page screenshots under `docs/screenshots/`, run release-candidate `--passes 2`
-  visual QA if needed and agent playtest across chapters, then run `python -X utf8 tools/release.py --version 1.0`
-  (do NOT run `gh release create`).
+- **Next:** player bug reports (`gh issue list --label bug`).
 - **Open gaps (debug tool):** `020000`/`021D46` unreferenced copies (confirmed never read during full tour).
 - **Open bugs:** none.
 - **Waiting on the user:** nothing.
