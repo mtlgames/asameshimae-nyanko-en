@@ -10,7 +10,7 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 - Warp:     `python -X utf8 "$(python tools/skill.py)/scripts/emu.py" build/asameshimae_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='<name>'" --frames <scene's frames from scenes.tsv> --sheet` (scenes: `tools/debug/scenes.tsv`; never ask the user to play to a scene). Message viewer: scene `msgview` (`--var MSG_TABLE=2` for the other table; RAM map `docs/re/ram.md`)
 - States:   `python -X utf8 tools/skill.py scene_states.py regen tools/debug/scenes.tsv --rom build/asameshimae_en.sfc --warp tools/debug/warp.lua --out work/states --jobs 6` (every scene from a cold boot, proof shot `work/states/<scene>.png`; rerun after code, font or graphics changes)
 - Release:  `python -X utf8 tools/release.py --version X.Y` (patch + verify; never publish without the user)
-- Clean:    `python -X utf8 tools/clean.py` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
+- Clean:    `python -X utf8 "$(python tools/skill.py)/scripts/clean.py"` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
 
 ## Paths
 - Original ROM: `rom/Asameshimae Nyanko (Japan).sfc` (1 MiB LoROM, no header; gitignored; SHA-1 in `rom.sha1`, checked by `tools/check_rom.py`). Emulator: this repo's own copy in `tools/mesen/` (MesenCE `qa-3`, https://github.com/mtlgames/MesenCE/releases/download/qa-3/Mesen_qa-3_Windows.zip; gitignored). Assembler `tools/asar/` (v1.91), patcher `tools/flips/` (v198), both via `"$(python tools/skill.py)/scripts/fetch_emu.py"`. Savestates: `work/states/`. Proof shots: `work/qa/shots/`; `docs/screenshots/` holds only the 4 project-page images.
